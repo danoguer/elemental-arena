@@ -13,6 +13,7 @@ export enum UI
   portrait = "portrait",
   find_game = "find_game",
   font = "font_thaleahFat",
+  selectionFont = "font_diaryMage",
   board = "hud_board",
   color_main = 0xfad526,
   color_aux = 0x060845,
@@ -54,6 +55,7 @@ export class Preloader extends Scene {
     this.load.image(UI.control, "assets/ui/control_key.png");
     this.load.atlas("icons_atlas", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
     this.load.bitmapFont(UI.font, "assets/ui/Eight_bit_dragon.png", "assets/ui/Eight_bit_dragon.xml");
+    this.load.bitmapFont(UI.selectionFont, "assets/ui/diary_of_a_mage.png", "assets/ui/diary_of_a_mage.xml");
   }
 
   create()

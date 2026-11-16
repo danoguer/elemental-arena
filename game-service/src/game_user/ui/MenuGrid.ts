@@ -1,6 +1,5 @@
 import { UI } from "../scenes/Preloader";
 
-
 const MG_GAP_X = 0.2;
 const MG_GAP_Y = 0.1;
 const MG_TITLE_GAP = 5;
@@ -48,7 +47,9 @@ export class MenuGrid
     if (this.titles)
       this.titles.forEach((text) => text.destroy());
     this.titles = Array.from({length: titles.length}, (_, index) =>
-      this.scene.add.bitmapText(-1000, -1000, UI.font, titles[index], size, 1).setTint(UI.color_main));
+      this.scene.add.bitmapText(-1000, -1000, UI.selectionFont, titles[index], size, 1)
+        .setTint(UI.color_main)
+        .setLetterSpacing(1));
     this.placeTitles();
   }
 
