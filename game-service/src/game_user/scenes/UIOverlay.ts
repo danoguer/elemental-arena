@@ -88,6 +88,7 @@ export class UIScene extends Phaser.Scene
   buttonMusic: MenuButton;
   buttonScreen: MenuButton;
   music: Phaser.Sound.BaseSound;
+  musicEnabled = true;
   dialogue: IDialogue;
 
   constructor()
@@ -129,7 +130,8 @@ export class UIScene extends Phaser.Scene
     this.events.on("wake", () =>
     {
       this.scene.bringToTop();
-      this.music.play();
+      if (this.musicEnabled)
+        this.music.play();
     });
     this.eventsScene.emit("UISceneConstructed");
   }
@@ -481,16 +483,20 @@ export class UIScene extends Phaser.Scene
 
   private callbackMusicToggle()
   {
-    const isPlaying = this.music.isPlaying;
-    if (isPlaying)
+    this.musicEnabled = !this.musicEnabled;
+    if (this.musicEnabled)
     {
-      this.buttonMusic.setText(this.dialogue.MUSIC + ": " + this.dialogue.OFF);
-      this.music.pause();
+      this.buttonMusic.setText(this.dialogue.MUSIC + ": " + this.dialogue.ON);
+      if (this.music.isPaused)
+        this.music.resume();
+      else if (!this.music.isPlaying)
+        this.music.play();
     }
     else
     {
-      this.buttonMusic.setText(this.dialogue.MUSIC + ": " + this.dialogue.ON);
-      this.music.resume();
+      this.buttonMusic.setText(this.dialogue.MUSIC + ": " + this.dialogue.OFF);
+      if (this.music.isPlaying)
+        this.music.pause();
     }
   }
 
@@ -498,6 +504,8 @@ export class UIScene extends Phaser.Scene
   {
     this.music = this.sound.add(this.sim.mapConfig.worldConfig.music,
       {volume: 0.15, loop: true, source: {x: 0, y: 0}});
+    if (new URLSearchParams(window.location.search).get("mode") === "offline")
+      this.music.play();
   }
 
   private announceCallback(msg: AnnounceEvent)
@@ -506,7 +514,8 @@ export class UIScene extends Phaser.Scene
     switch(msg.type)
     {
       case "start":
-        this.music.play();
+        if (this.musicEnabled)
+          this.music.play();
         break;
       case "end":
         break;
