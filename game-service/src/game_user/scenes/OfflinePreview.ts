@@ -11,6 +11,12 @@ import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main'
 import { MatterData } from '@/game_common/utility/Constructors';
 import Matter, { Body } from 'matter-js';
 
+interface OfflineSelection
+{
+  heroIndex: number;
+  mapIndex: number;
+}
+
 export class OfflinePreview extends Scene
 {
   player:     PlayerClient;
@@ -20,16 +26,30 @@ export class OfflinePreview extends Scene
   private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
+  private heroIndex:  number;
 
   constructor()
   {
     super(EScenes.offline);
   }
 
-  init()
+  init(selection?: OfflineSelection)
   {
     this.config = this.registry.get("g_config");
-    const mapIndex = Math.trunc(Math.random() * 3);
+    const requestedMapIndex = selection?.mapIndex;
+    const mapIndex = typeof requestedMapIndex === "number"
+      && Number.isInteger(requestedMapIndex)
+      && requestedMapIndex >= 0
+      && requestedMapIndex < this.config.maps.length
+      ? requestedMapIndex
+      : 0;
+    const requestedHeroIndex = selection?.heroIndex;
+    this.heroIndex = typeof requestedHeroIndex === "number"
+      && Number.isInteger(requestedHeroIndex)
+      && requestedHeroIndex >= 0
+      && requestedHeroIndex < this.config.characters.length
+      ? requestedHeroIndex
+      : 0;
     this.mapConfig = this.config.maps[mapIndex];
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
@@ -40,9 +60,7 @@ export class OfflinePreview extends Scene
     this.constructTilemap(this.mapConfig);
     this.events.once("worldConstructed", () =>
     {
-      // const heroIndex = Math.trunc(Math.random() * 6);
-      const heroIndex = 3;
-      const id = this.sim.offlineAddPlayer(this.config.characters[heroIndex].label)!.id;
+      const id = this.sim.offlineAddPlayer(this.config.characters[this.heroIndex].label)!.id;
       this.reconcileSprites();
       this.debugTiles();
       this.constructPlayerClient(id);

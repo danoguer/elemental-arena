@@ -58,6 +58,7 @@ export class MainMenu extends Scene
   dialogue:     IDialogue;
   language:     string;
   playerName:   string;
+  offlineMode: boolean;
   window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
@@ -68,6 +69,7 @@ export class MainMenu extends Scene
     this.connectionAttempts = 1;
     this.language = this.resolveLanguage();
     this.playerName = this.resolvePlayerName();
+    this.offlineMode = false;
     this.dialogue = IDictionaries.get(this.language)!;
     this.options = {hero: -1, map: -1, heroPos: { x: -1000, y: -1000 },
       mapPos: { x: -1000, y: -1000 }, menu: EActiveMenu.none, status: { state: EPlayerGameStatus.offline }};
@@ -87,11 +89,11 @@ export class MainMenu extends Scene
     this.registry.set("g_language", this.language);
     const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0, 0);
     background.setScale(this.window.w / background.width, this.window.h / background.height);
-    const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
+    this.offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
     this.placeMessageBoard();
     this.createMenus();
-    if (offlineMode)
-      return this.scene.start(EScenes.offline);
+    if (this.offlineMode)
+      return;
     this.network = new PlayerNetwork();
     this.registry.set("g_network", this.network);
     this.setStatus(EPlayerGameStatus.connectingServer);
@@ -222,8 +224,10 @@ export class MainMenu extends Scene
     this.gridMap = new MenuGrid(this, UI.compass, this.window.w * MM_HERO_WIDTH,
       {x:3, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
     this.gridMap.setTitles(Array.from(this.config.maps, (map) => map.title.find((title) => title.lang === this.language)!.title), 16);
+    const heroColumns = Math.min(this.config.characters.length, 6);
+    const heroRows = Math.ceil(this.config.characters.length / heroColumns);
     this.gridHero = new MenuGrid(this, UI.portrait, this.window.w * MM_HERO_WIDTH,
-      {x:6, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
+      {x: heroColumns, y: heroRows}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
     this.gridHero.setTitles(Array.from(this.config.characters, (hero) => hero.title.find((title) => title.lang === this.language)!.title), 16);
     const anims = this.config.characters.map((hero) => this.anims.get(hero.animModes["idle"].label));
     const mapThumbs = this.config.maps.map((map) => map.thumb.label);
@@ -244,7 +248,7 @@ export class MainMenu extends Scene
     this.buttonFind = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
     this.buttonFind.setPosition(this.window.halfW, this.window.h * MM_HERO_POS_X);
     this.buttonFind.setCallback(this.callbackFindButton, this);
-    this.buttonFind.setText(this.dialogue.OFFLINE);
+    this.buttonFind.setText(this.offlineMode ? this.dialogue.START : this.dialogue.OFFLINE);
     this.buttonLeave = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
     const cancelPos = { x: this.buttonFind.center.x,
                         y: this.buttonFind.center.y + this.buttonFind.image.height + MM_EDGE_GAP};
@@ -277,6 +281,17 @@ export class MainMenu extends Scene
 
   private callbackFindButton()
   {
+    if (this.offlineMode)
+    {
+      if (this.options.hero < 0 || this.options.map < 0)
+        return;
+      this.scene.start(EScenes.offline, {
+        heroIndex: this.options.hero,
+        mapIndex: this.options.map,
+      });
+      return;
+    }
+
     switch (this.options.status.state)
     {
       case EPlayerGameStatus.connectingServer:
