@@ -156,9 +156,9 @@ export class UIScene extends Phaser.Scene
   private placeMenuButtons()
   {
     const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
-    this.buttonMenu = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
-    this.buttonMusic = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
-    this.buttonScreen = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
+    this.buttonMenu = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.selectionFont, UI.color_aux);
+    this.buttonMusic = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.selectionFont, UI.color_aux);
+    this.buttonScreen = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.selectionFont, UI.color_aux);
     let posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
     let posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
     if (this.isTouch)
@@ -194,7 +194,7 @@ export class UIScene extends Phaser.Scene
   {
     this.placeHUDElement(UI.hud_timer);
     const pos = {x: this.window.w / 2, y: R_EDGE_OFFSET + R_TIMER_POS * this.window.h};
-    const text = this.add.bitmapText(pos.x, pos.y, UI.font, "10:10", this.window.h * R_TIMER_SIZE).setTint(0x060845);
+    const text = this.add.bitmapText(pos.x, pos.y, UI.selectionFont, "10:10", this.window.h * R_TIMER_SIZE).setTint(0x060845);
     text.setPosition(text.x - text.width / 2.2, text.y);
     this.timer = {x: text.x, y: text.y, width: text.width, height: text.height, text: text, time: 0, min: 0, sec: 0};
   }
@@ -233,9 +233,9 @@ export class UIScene extends Phaser.Scene
       let image = this.add.image(pos.x, pos.y, "icons_atlas", iconList[i]);
       const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`;
       let textPosY = pos.y - textSize / 2;
-      this.add.bitmapText(pos.x - textSize * 2.5, textPosY, UI.font, text, textSize).setTint(COLOR_FONT);
-      this.add.bitmapText(pos.x + textSize * 1.3, textPosY, UI.font, this.player.config.moves[i].damage.toString(), textSize).setTint(COLOR_FONT);
-      this.add.bitmapText(pos.x + textSize * 3.1, textPosY, UI.font, this.player.config.moves[i].cost.toString(), textSize).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x - textSize * 2.5, textPosY, UI.selectionFont, text, textSize).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + textSize * 1.3, textPosY, UI.selectionFont, this.player.config.moves[i].damage.toString(), textSize).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + textSize * 3.1, textPosY, UI.selectionFont, this.player.config.moves[i].cost.toString(), textSize).setTint(COLOR_FONT);
       image.setScale(scale);
       pos.y += size;
     }

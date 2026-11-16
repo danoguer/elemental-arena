@@ -80,7 +80,6 @@ export class OfflinePreview extends Scene
     {
       if (this.sim.update())
       {
-        this.player.player.state.charges = 0;
         const input = this.sim.getInput();
         if (input)
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
