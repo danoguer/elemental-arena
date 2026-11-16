@@ -56,7 +56,12 @@ export class OfflinePreview extends Scene
 
   create()
   {
-    this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
+    this.events.once("shutdown", this.callbackOnShutdown, this);
+    const offlineMapConfig = {
+      ...this.mapConfig,
+      worldConfig: {...this.mapConfig.worldConfig, duration: 120}
+    };
+    this.sim = new PlayerSimulation(offlineMapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
     this.events.once("worldConstructed", () =>
     {
@@ -157,6 +162,21 @@ export class OfflinePreview extends Scene
         return ;
       entity.playSound(["hit", this.sim.getTick()]);
     })
+  }
+
+  private callbackOnShutdown()
+  {
+    this.sim?.destroy();
+    this.player?.destroy();
+    this.player = undefined as any;
+    this.spriteFactory?.clear();
+    this.sim = undefined as any;
+    this.overlay = undefined as any;
+    this.events.off("move");
+    this.events.off("jump");
+    this.events.off("action");
+    this.events.off("soundOnDestroy");
+    this.children.removeAll();
   }
 
   private constructPlayerClient(id: number)

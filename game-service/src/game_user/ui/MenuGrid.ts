@@ -146,6 +146,12 @@ export class MenuGrid
       this.overlay[index].setPosition(pos.x + this.overlayOffsets![index].x, pos.y + this.overlayOffsets![index].y);
   }
 
+  reset()
+  {
+    this.isOn = true;
+    this.refresh();
+  }
+
   getSize(): {x: number, y: number}
   {
     return {x: this.sizeItem.w, y: this.sizeItem.h};

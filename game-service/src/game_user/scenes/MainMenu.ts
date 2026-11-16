@@ -51,6 +51,7 @@ export class MainMenu extends Scene
   language:     string;
   playerName:   string;
   offlineMode: boolean;
+  private configParsed: boolean;
   window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
@@ -62,6 +63,7 @@ export class MainMenu extends Scene
     this.language = this.resolveLanguage();
     this.playerName = this.resolvePlayerName();
     this.offlineMode = false;
+    this.configParsed = false;
     this.dialogue = IDictionaries.get(this.language)!;
     this.options = {hero: -1, map: -1, heroPos: { x: -1000, y: -1000 },
       mapPos: { x: -1000, y: -1000 }, menu: EActiveMenu.none, status: { state: EPlayerGameStatus.offline }};
@@ -76,13 +78,43 @@ export class MainMenu extends Scene
 
   create()
   {
-    this.parseConfig();
+    if (!this.configParsed)
+    {
+      this.parseConfig();
+      this.configParsed = true;
+    }
     this.registry.set("g_config", this.config);
     this.registry.set("g_language", this.language);
     const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0, 0);
     background.setScale(this.window.w / background.width, this.window.h / background.height);
     this.offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
+    if (this.offlineMode)
+    {
+      this.options.hero = -1;
+      this.options.map = -1;
+      this.options.status.state = EPlayerGameStatus.offline;
+    }
     this.createMenus();
+    if (this.offlineMode)
+      this.setMenu(EActiveMenu.hero);
+    this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded?: boolean, resetSelection?: boolean }) =>
+    {
+      if (data?.resetSelection)
+      {
+        this.options.hero = -1;
+        this.options.map = -1;
+        this.gridHero.reset();
+        this.gridMap.reset();
+        this.setMenu(EActiveMenu.hero);
+        return;
+      }
+      if (!this.offlineMode && data?.gameEnded)
+      {
+        this.updateStatus();
+        this.setStatus(EPlayerGameStatus.ready);
+        this.log(this.dialogue.MSG_GAME_END);
+      }
+    }, this);
     if (this.offlineMode)
       return;
     this.network = new PlayerNetwork();
@@ -94,15 +126,6 @@ export class MainMenu extends Scene
       this.log(`${this.dialogue.MSG_WELCOME}, ${profile?.username ?? this.playerName}!`);
       this.connectToServer();
     });
-    this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) =>
-    {
-      this.updateStatus();
-      if (data?.gameEnded)
-      {
-        this.setStatus(EPlayerGameStatus.ready);
-        this.log(this.dialogue.MSG_GAME_END);
-      }
-    }, this);
   }
 
   update(time: number, delta: number): void
@@ -276,7 +299,8 @@ export class MainMenu extends Scene
     {
       if (this.options.hero < 0 || this.options.map < 0)
         return;
-      this.scene.start(EScenes.offline, {
+      this.scene.sleep(EScenes.mainMenu);
+      this.scene.launch(EScenes.offline, {
         heroIndex: this.options.hero,
         mapIndex: this.options.map,
       });
