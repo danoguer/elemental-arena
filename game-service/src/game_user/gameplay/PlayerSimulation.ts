@@ -51,6 +51,11 @@ export class PlayerSimulation extends Simulation
       this.lastInput.action = input.action;
   }
 
+  addBotInput(input: PlayerInput)
+  {
+    this.addEvent(this.getTick(), {type: "input", input: input});
+  }
+
   getInput(): PlayerInput | undefined
   {
     const input = this.lastInput;

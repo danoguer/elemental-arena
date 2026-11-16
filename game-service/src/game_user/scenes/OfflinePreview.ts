@@ -3,13 +3,14 @@ import { GameConstructData, GameMap } from '../../game_common/utility/SharedConf
 import { PlayerClient } from '../player/PlayerClient';
 import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { SpriteFactory } from '../render/SpriteFactory';
-import { GameObject } from '@/game_common/gameobjects/GameObject';
+import { GameObject, GameObjectType } from '@/game_common/gameobjects/GameObject';
 import { EntitySprite } from '../render/EntitySprite';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { EventBus } from '@/game_common/main/EventBus';
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 import { MatterData } from '@/game_common/utility/Constructors';
 import Matter, { Body } from 'matter-js';
+import { OfflineBot } from '../gameplay/OfflineBot';
 
 interface OfflineSelection
 {
@@ -27,6 +28,7 @@ export class OfflinePreview extends Scene
   private config:     GameConstructData;
   private mapConfig:  GameMap;
   private heroIndex:  number;
+  private bot?: OfflineBot;
 
   constructor()
   {
@@ -65,15 +67,19 @@ export class OfflinePreview extends Scene
     this.constructTilemap(this.mapConfig);
     this.events.once("worldConstructed", () =>
     {
-      const id = this.sim.offlineAddPlayer(this.config.characters[this.heroIndex].label)!.id;
+      const player = this.sim.offlineAddPlayer(this.config.characters[this.heroIndex].label) as Player;
+      const botHeroIndex = this.chooseBotHero();
+      const botPlayer = this.sim.offlineAddPlayer(this.config.characters[botHeroIndex].label) as Player;
+      this.bot = new OfflineBot(this.sim, botPlayer, player);
+      this.sim.spawnPlayer(player.id, true);
+      this.sim.spawnPlayer(botPlayer.id, true);
+      this.sim.start();
       this.reconcileSprites();
       this.debugTiles();
-      this.constructPlayerClient(id);
+      this.constructPlayerClient(player.id);
       this.addAudioEventListeners();
       this.addListeners();
       this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]).bringToTop(EScenes.UI);
-      this.sim.spawnPlayer(id, true);
-      this.sim.start();
     })
     EventBus.emit('current-scene-ready', this);
   }
@@ -83,6 +89,7 @@ export class OfflinePreview extends Scene
   {
     if (this.sim.isActive())
     {
+      this.bot?.update();
       if (this.sim.update())
       {
         const input = this.sim.getInput();
@@ -102,6 +109,8 @@ export class OfflinePreview extends Scene
       if (!sprite)
         sprite = this.spriteFactory.insert(obj);
       sprite.update();
+      if (obj.type === GameObjectType.player)
+        sprite.setVisible((obj as Player).state.action !== EPlayerActionTypes.dead);
     })
     const objectMap = this.sim.getObjectMap();
     this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) =>
@@ -171,6 +180,7 @@ export class OfflinePreview extends Scene
     this.player = undefined as any;
     this.spriteFactory?.clear();
     this.sim = undefined as any;
+    this.bot = undefined;
     this.overlay = undefined as any;
     this.events.off("move");
     this.events.off("jump");
@@ -185,6 +195,16 @@ export class OfflinePreview extends Scene
     this.player = new PlayerClient(playerSprite!, this.overlay.getBounds());
     this.player.localId = id;
     this.player.player = this.sim.getObjectMap().get(id) as Player;
+  }
+
+  private chooseBotHero()
+  {
+    if (this.config.characters.length < 2)
+      return this.heroIndex;
+    let botHeroIndex = this.heroIndex;
+    while (botHeroIndex === this.heroIndex)
+      botHeroIndex = Math.floor(Math.random() * this.config.characters.length);
+    return botHeroIndex;
   }
 
   private placeDecorItem(item: any, scale: number)
