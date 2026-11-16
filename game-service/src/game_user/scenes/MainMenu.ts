@@ -103,6 +103,8 @@ export class MainMenu extends Scene
       {
         this.options.hero = -1;
         this.options.map = -1;
+        if (!this.offlineMode)
+          this.setStatus(EPlayerGameStatus.ready);
         this.gridHero.reset();
         this.gridMap.reset();
         this.setMenu(EActiveMenu.hero);

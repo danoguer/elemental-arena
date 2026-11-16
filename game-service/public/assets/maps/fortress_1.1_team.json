@@ -8,7 +8,7 @@
   "duration": 300,
   "mode": "teams",
   "scale": 1,
-  "playerRespawnTime": 120,
+  "playerRespawnTime": 15,
   "itemRespawnTime": 600,
   "offset": {"x": -128, "y": -636},
   "objects": [

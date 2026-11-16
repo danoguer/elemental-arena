@@ -51,7 +51,7 @@ export class OfflinePreview extends Scene
       ? requestedHeroIndex
       : 0;
     this.mapConfig = this.config.maps[mapIndex];
-    this.spriteFactory = new SpriteFactory(this, this.config);
+    this.spriteFactory = new SpriteFactory(this, this.config, false);
   }
 
   create()

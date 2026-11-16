@@ -404,7 +404,7 @@ export class UIScene extends Phaser.Scene
     {
       this.scene.sleep(EScenes.game);
       this.scene.sleep(EScenes.UI);
-      this.scene.wake(EScenes.mainMenu, {gameEnded: false});
+      this.scene.wake(EScenes.mainMenu, {gameEnded: false, resetSelection: true});
       this.scene.bringToTop(EScenes.mainMenu);
     }
     else

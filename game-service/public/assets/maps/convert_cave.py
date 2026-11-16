@@ -15,7 +15,7 @@ OUTPUT_TEMPLATE = {
     "duration": 600,
     "mode": "ffa",
     "scale": 1,
-    "playerRespawnTime": 120,
+    "playerRespawnTime": 15,
     "itemRespawnTime": 600,
     "offset": {"x": -262, "y": -193},
     "objects": [],

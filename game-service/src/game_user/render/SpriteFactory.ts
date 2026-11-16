@@ -15,13 +15,15 @@ export class SpriteFactory
 {
   private scene: Phaser.Scene;
   private config: GameConstructData;
+  private showNicknames: boolean;
   private constructors: Map<string, Map<string, ObjectConstructData>>;
   private spriteMap: Map<number, EntitySprite>;
 
-  constructor(scene: Phaser.Scene, config: GameConstructData)
+  constructor(scene: Phaser.Scene, config: GameConstructData, showNicknames = true)
   {
     this.scene = scene;
     this.config = config;
+    this.showNicknames = showNicknames;
     this.spriteMap = new Map<number, EntitySprite>();
     this.constructors = new Map<string, Map<string, ObjectConstructData>>();
     for (const type of GameObjectTypesArray){
@@ -84,7 +86,9 @@ export class SpriteFactory
     const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
     const sprite = this.scene.add.sprite(-1000, -1000, playerData.image.label);
     const health = new HealthBar(sprite, playerData.hitbox.height / 2 + 5, obj);
-    const nick = new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'john doe', obj);
+    const nick = this.showNicknames
+      ? new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'john doe', obj)
+      : undefined;
     const entity = new EntitySprite(sprite, obj, playerData.hitbox);
     entity.health = health;
     entity.nick = nick;
