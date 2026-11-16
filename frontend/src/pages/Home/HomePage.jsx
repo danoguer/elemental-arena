@@ -7,6 +7,7 @@ import "./HomePage.css";
 import MoulerGif from "../../../images/crystal_mauler.gif";
 import FireKnightGif from "../../../images/fire_knight.gif";
 import WaterPriestessGif from "../../../images/water_priestess.gif";
+import GroundMonkGif from "../../../images/ground_monk.gif";
 import LeafGif from "../../../images/leaf.gif";
 import MetalGif from "../../../images/metal.gif";
 
@@ -47,6 +48,9 @@ function renderFighterCard(fighter) {
 			break;
 		case "Water Priestess":
 			fighterGif = WaterPriestessGif;
+			break;
+		case "Ground Monk":
+			fighterGif = GroundMonkGif;
 			break;
 		case "Leaf Ranger":
 			fighterGif = LeafGif;
