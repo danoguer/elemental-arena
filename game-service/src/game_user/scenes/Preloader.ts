@@ -6,10 +6,8 @@ export enum UI
   hud_timer = "hud_timer",
   hud_bars = "hud_bars",
   hud_icons = "hud_icons",
-  hud_message = "hud_message",
   control = "touch_control",
   compass = "compass",
-  message_board = "message_board",
   portrait = "portrait",
   find_game = "find_game",
   font = "font_thaleahFat",
@@ -47,10 +45,8 @@ export class Preloader extends Scene {
     this.load.image(UI.hud_timer, "assets/ui/hud_timer.png");
     this.load.image(UI.hud_bars, "assets/ui/hud_bars.png");
     this.load.image(UI.hud_icons, "assets/ui/hud_items.png");
-    this.load.image(UI.hud_message, "assets/ui/hud_message.png");
     this.load.image(UI.find_game, "assets/ui/button_scroll.png");
     this.load.image(UI.compass, "assets/ui/compass.png");
-    this.load.image(UI.message_board, "assets/ui/message_board.png");
     this.load.image(UI.portrait, "assets/ui/portrait_frame.png");
     this.load.image(UI.control, "assets/ui/control_key.png");
     this.load.atlas("icons_atlas", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");

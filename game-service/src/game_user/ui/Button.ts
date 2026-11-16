@@ -20,6 +20,7 @@ export class MenuButton
     this.image.setScale(width / this.image.width);
     this.image.width *= scale;
     this.image.height *= scale;
+    this.image.setInteractive();
     this.center = {x: 0, y: -1000};
     if (font !== undefined && fontColor !== undefined)
     {
@@ -74,6 +75,7 @@ export class MenuButton
     {
       this.boundCallbackUp = upCallback.bind(context);
       this.image.on("pointerup", this.boundCallbackUp);
+      this.image.on("pointerupoutside", this.boundCallbackUp);
     }
   }
 
@@ -81,6 +83,7 @@ export class MenuButton
   {
     this.image.off("pointerdown");
     this.image.off("pointerup");
+    this.image.off("pointerupoutside");
     this.image?.destroy();
     this.text?.destroy();
     this.overlay?.destroy();

@@ -4,7 +4,6 @@ import * as Phaser from 'phaser';
 import { PlayerNetwork } from "../player/PlayerNetwork";
 import { PlayerSimulation } from "../gameplay/PlayerSimulation";
 import { UI } from "./Preloader";
-import { TextBoard } from "../ui/TextBoard";
 import { MenuButton } from "../ui/Button";
 import { UICounter } from "../ui/Counter";
 import { GameConstructData } from "@/game_common/utility/SharedConfig";
@@ -23,8 +22,6 @@ const R_ICON_POS = {x: 0.045, y: 0.057};
 const R_ICON_SIZE = 0.031;
 const R_TIMER_POS = 0.011;
 const R_TIMER_SIZE = 0.030;
-const R_TEXT_OFFSETX = 0.71;
-const R_TEXT_OFFSETY = 0.03;
 const R_BUTTON_SIZE = 0.10;
 const R_BUTTON_POS = 0.20;
 const R_CHARGE_SIZE = 0.06;
@@ -33,8 +30,6 @@ const R_SCORE_ALPHA = 0.8;
 const R_CONTROL_SIZE = 0.08;
 const R_CONTROL_OFFSET_Y = 0.1;
 const R_CONTROL_OFFSET_X = 0.15;
-const F_MAX_LINES = 5;
-const F_LINE_LENGTH = 41;
 const COLOR_HEALTH = 0xc41d00;
 const COLOR_ENERGY = 0xdb201;
 const COLOR_FONT = 0xfad526;
@@ -73,12 +68,6 @@ interface ITimer extends UIElementPos
   sec: number
 }
 
-export interface TextWindow extends UIElementPos
-{
-  image: Phaser.GameObjects.Image;
-  board: TextBoard;
-}
-
 export class UIScene extends Phaser.Scene
 {
   network: PlayerNetwork;
@@ -95,13 +84,11 @@ export class UIScene extends Phaser.Scene
   controls?: ButtonCross[];
   isTouch: boolean;
   moveDown: boolean[];
-  messages: TextWindow;
   buttonMenu: MenuButton;
   buttonMusic: MenuButton;
   buttonScreen: MenuButton;
   music: Phaser.Sound.BaseSound;
   dialogue: IDialogue;
-  nickList: Map<number, string>;
 
   constructor()
   {
@@ -122,14 +109,15 @@ export class UIScene extends Phaser.Scene
 
   create()
   {
-    this.isTouch = (navigator.maxTouchPoints > 0);
+    const hasTouch = navigator.maxTouchPoints > 0;
+    const hasCoarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? hasTouch;
+    this.isTouch = hasTouch && hasCoarsePointer;
     //ui elements
     if (this.isTouch)
       this.placeControlButtons();
     this.placeBars();
     this.placeIcons();
     this.placeTimer();
-    this.placeMessageBoard();
     this.placeMenuButtons();
     this.placeCharges();
     this.placeScores();
@@ -222,16 +210,6 @@ export class UIScene extends Phaser.Scene
       const text = this.timer.min.toString().padStart(2, " ") + ':' + this.timer.sec.toString().padStart(2, "0");
       this.timer.text.setText(text);
     }
-  }
-
-  private placeMessageBoard()
-  {
-    const frame = this.placeHUDElement(UI.hud_message);
-    const posX = R_TEXT_OFFSETX * this.window.w - R_EDGE_OFFSET;
-    const posY = this.window.h * R_TEXT_OFFSETY + R_EDGE_OFFSET;
-    const board = new TextBoard(this, posX, posY, F_MAX_LINES, F_LINE_LENGTH, {...DF_TEXT_PARAMS, align: 'left', fontSize: 16});
-    this.messages = {image: frame, board: board, x: posX, y: posY, height: board.text.height, width: board.text.width};
-    this.messages.board.text.setAlpha(0.8);
   }
 
   private placeIcons()
@@ -475,8 +453,6 @@ export class UIScene extends Phaser.Scene
     this.buttonScreen = undefined as any;
     this.chargeCounter?.destroy();
     this.chargeCounter = undefined as any;
-    this.messages?.board?.destroy();
-    this.messages = undefined as any;
     this.controls?.forEach((buttons) => buttons.destroy());
     if (this.health)
     {
@@ -521,40 +497,25 @@ export class UIScene extends Phaser.Scene
 
   private announceCallback(msg: AnnounceEvent)
   {
-    if (this.messages.board === undefined)
-      return ;
-    let player = "";
-    let author = "";
     const data = "data" in msg ? msg.data as any: undefined;
-    if (data && data.id)
-      player = this.nickList.get(data.id) as string;
-    if (data && data.author)
-      author = this.nickList.get(data.author) as string;
     switch(msg.type)
     {
       case "start":
-        this.messages.board.push(this.dialogue.MSG_GAME_START);
         this.music.play();
         break;
       case "end":
-        this.messages.board.push(this.dialogue.MSG_GAME_END);
         break;
       case "dead":
-        this.messages.board.push(player + this.dialogue.MSG_DEAD);
         break ;
       case "frag":
-        this.messages.board.push(player + this.dialogue.MSG_FRAG + author);
         break ;
       case "abandoned":
-        this.messages.board.push(player + this.dialogue.MSG_ABANDONED);
         this.sim.eventsGame.emit("despawn", data.id);
         break ;
       case "left":
-        this.messages.board.push(player + this.dialogue.MSG_LEFT);
         this.sim.eventsGame.emit("despawn", data.id);
         break ;
       case "recon":
-        this.messages.board.push(player + this.dialogue.MSG_RECONNECTED);
         this.sim.eventsGame.emit("spawn", data.id);
         break ;
     }
@@ -562,9 +523,8 @@ export class UIScene extends Phaser.Scene
 
   private addNetworkListeners()
   {
-    this.eventsScene.once("nickList", (nickList: Map<number, string>) =>
+    this.eventsScene.once("nickList", () =>
     {
-      this.nickList = nickList;
       this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
     });
   }

@@ -1,6 +1,8 @@
 import Matter from "matter-js";
 import { MenuButton } from "./Button";
 
+const TOUCH_BUTTON_TINT = 0xd8bd7a;
+
 export class ButtonCross
 {
   scene:      Phaser.Scene;
@@ -33,6 +35,7 @@ export class ButtonCross
     if (slot < 0 || slot > 5)
       return ;
     const button = new MenuButton(this.scene, this.label, this.width);
+    button.image.setTintFill(TOUCH_BUTTON_TINT);
     this.buttons[slot] = button;
     button.setOverlay(texture, label);
     button.setCallback(callbackDown, context, callbackUp);
