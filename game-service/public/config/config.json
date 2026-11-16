@@ -60,12 +60,6 @@
       "data": { "label": "water_priestess_data", "fileName": "/assets/animation/characters/water_priestess/water_priestess_data.json" },
       "atlas": { "label": "water_priestess_atlas", "fileName": "/assets/animation/characters/water_priestess/water_priestess_atlas.json" },
       "image": { "label": "water_priestess_image", "fileName": "/assets/animation/characters/water_priestess/water_priestess.png" }
-    },
-    {
-      "label": "wizard",
-      "data": { "label": "wizard_data", "fileName": "/assets/animation/characters/wizard/wizard_data.json" },
-      "atlas": { "label": "wizard_atlas", "fileName": "/assets/animation/characters/wizard/wizard_atlas.json" },
-      "image": { "label": "wizard_image", "fileName": "/assets/animation/characters/wizard/wizard_atlas.png" }
     }
   ],
   "gameObjects":[

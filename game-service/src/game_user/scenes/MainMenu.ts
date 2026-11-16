@@ -6,8 +6,6 @@ import { ObjectConstructData } from "@/game_common/utility/Constructors";
 import {IFrameData} from "@/game_common/animation/Animator";
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes} from "@/game_common/main/main";
 import { UI } from "./Preloader";
-import { TextBoard } from "../ui/TextBoard";
-import { DF_TEXT_PARAMS, TextWindow } from "./UIOverlay";
 import { MenuGrid } from "../ui/MenuGrid";
 import { MenuButton } from "../ui/Button";
 import {EPlayerGameStatus,IPlayerGameParams} from "@/game_common/network/Interfaces";
@@ -15,13 +13,8 @@ import { IDialogue,  IDictionaries } from "../ui/Dictionary";
 import * as Parsers from "@/game_common/utility/Parsers";
 import { requestProfileFromParent } from "../player/ProfileBridge";
 
-const MM_MAX_MSGS = 7;
-const MM_MAX_MSG_LENGTH = 50;
-const MM_MSG_POS_X = 0.38;
-const MM_MSG_POS_Y = 0.27;
-const MM_MSGB_SIZE = 0.25;
-const MM_HERO_WIDTH = 0.1;
-const MM_HERO_POS_X = 0.6;
+const MM_HERO_WIDTH = 0.12;
+const MM_HERO_POS_X = 0.5;
 const MM_EDGE_GAP = 10;
 const MM_FINDG_SIZE = 0.3;
 const serverURL = import.meta.env.DEV ? "http://localhost:3000" : window.location.origin;
@@ -49,7 +42,6 @@ export class MainMenu extends Scene
 {
   config: GameConstructData;
   network: PlayerNetwork;
-  messages: TextWindow;
   gridHero: MenuGrid;
   gridMap: MenuGrid;
   buttonFind: MenuButton;
@@ -90,7 +82,6 @@ export class MainMenu extends Scene
     const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0, 0);
     background.setScale(this.window.w / background.width, this.window.h / background.height);
     this.offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
-    this.placeMessageBoard();
     this.createMenus();
     if (this.offlineMode)
       return;
@@ -170,7 +161,7 @@ export class MainMenu extends Scene
 
   log(msg: string)
   {
-    this.messages?.board.push(msg);
+    void msg;
   }
 
   setMenu(menu: EActiveMenu)
@@ -224,7 +215,7 @@ export class MainMenu extends Scene
     this.gridMap = new MenuGrid(this, UI.compass, this.window.w * MM_HERO_WIDTH,
       {x:3, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
     this.gridMap.setTitles(Array.from(this.config.maps, (map) => map.title.find((title) => title.lang === this.language)!.title), 16);
-    const heroColumns = Math.min(this.config.characters.length, 6);
+    const heroColumns = Math.min(this.config.characters.length, 3);
     const heroRows = Math.ceil(this.config.characters.length / heroColumns);
     this.gridHero = new MenuGrid(this, UI.portrait, this.window.w * MM_HERO_WIDTH,
       {x: heroColumns, y: heroRows}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
@@ -465,19 +456,6 @@ export class MainMenu extends Scene
       this.gridHero.stealItem(heroIndex, this.options.heroPos);
     if (heroIndex > -1)
       this.gridMap.stealItem(mapIndex, this.options.mapPos);
-  }
-
-  private placeMessageBoard()
-  {
-    const image = this.add.image(this.window.halfW, this.window.h * MM_MSG_POS_Y,
-      UI.message_board);
-    const scale = (this.window.w * MM_MSGB_SIZE) / image.width;
-    image.setScale(scale);
-    image.setSize(image.width * scale, image.height * scale);
-    const offset = {x: image.width * MM_MSG_POS_X, y: image.height * MM_MSG_POS_Y};
-    const board = new TextBoard(this, image.x - offset.x, image.y - offset.y,
-      MM_MAX_MSGS, MM_MAX_MSG_LENGTH, {...DF_TEXT_PARAMS, fontSize: 18, align: 'left'});
-    this.messages = {board: board, image: image, x: offset.x, y: offset.y, width: image.width, height: image.height};
   }
 
   private preloadTextures()

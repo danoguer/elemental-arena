@@ -15,8 +15,8 @@ export class MenuGrid
   private sizeItem: {w: number, h: number};
   private sizeGrid: {x: number, y: number};
   private gaps: {x: number, y: number};
-  private midOfGrid: {x: number, y: number};
   private center: {x: number, y: number};
+  private itemCount: number;
   private isOn: boolean;
   private isInteractive: boolean;
   private callbackOnClick?: (index: number) => void;
@@ -26,6 +26,7 @@ export class MenuGrid
     this.scene = scene;
     this.backgrounds = [];
     this.sizeGrid = sizeGrid;
+    this.itemCount = sizeGrid.x * sizeGrid.y;
     this.isOn = true;
     this.isInteractive = true;
     const imageSample = scene.add.image(0, 0, backLabel);
@@ -36,18 +37,14 @@ export class MenuGrid
     this.sizeItem = {w: imageSample.width, h: imageSample.height};
     imageSample.destroy();
     this.gaps = {x: this.sizeItem.w * (MG_GAP_X + 1), y: this.sizeItem.h * (MG_GAP_Y + 1)};
-    if (this.sizeGrid.x % 2 === 0)
-      center.x += (this.gaps.x) / 2;
-    if (this.sizeGrid.y % 2 === 0)
-      center.y += (this.gaps.y) / 2;
     this.center = center;
-    this.midOfGrid = {x: Math.floor(sizeGrid.x / 2), y: Math.floor(sizeGrid.y / 2)};
     this.backgrounds = Array.from({length: sizeGrid.x * sizeGrid.y}, () => this.scene.add.image(-1000, -1000, backLabel).setScale(scale).setInteractive());
     this.placeImages();
   }
 
   setTitles(titles: string[], size: number)
   {
+    this.setItemCount(titles.length);
     if (this.titles)
       this.titles.forEach((text) => text.destroy());
     this.titles = Array.from({length: titles.length}, (_, index) =>
@@ -55,14 +52,15 @@ export class MenuGrid
     this.placeTitles();
   }
 
-  setSprites(animations: Phaser.Animations.Animation[] = [], scale = 1, offsets?: {x: number, y: number}[])
+  setSprites(animations: Phaser.Animations.Animation[] = [], scale = 1,
+    offsets?: {x: number, y: number}[], scales?: number[])
   {
     if (this.overlay)
       this.overlay.forEach((item) => item.destroy());
-    this.overlay = animations.map((animation: Phaser.Animations.Animation) => {
+    this.overlay = animations.map((animation: Phaser.Animations.Animation, index: number) => {
       const frame = animation.frames[0];
       return this.scene.add.sprite(-1000, -1000, frame.textureKey, frame.frame.name)
-        .setScale(scale)
+        .setScale(scale * (scales?.[index] ?? 1))
         .play({key: animation.key, frameRate: 10});
     });
     this.overlayOffsets = offsets;
@@ -71,6 +69,7 @@ export class MenuGrid
 
   setImages(imageLabels: string[])
   {
+    this.setItemCount(imageLabels.length);
     if (this.overlay)
       this.overlay.forEach((item) => item.destroy());
     this.overlay = Array.from(imageLabels, (image: string, index: number) =>
@@ -105,6 +104,11 @@ export class MenuGrid
     if (this.isInteractive)
     {
       this.backgrounds.forEach((image, index) => {
+        if (index >= this.itemCount)
+        {
+          image.removeAllListeners().disableInteractive();
+          return;
+        }
         image.setInteractive();
         if (this.callbackOnClick)
           image.on('pointerdown', () => this.callbackOnClick!(index));
@@ -118,10 +122,12 @@ export class MenuGrid
 
   setCallbackOnClick(callback: (index: number) => void, context?: any)
   {
-    if (this.callbackOnClick)
-      this.backgrounds.forEach((item, index) => item.off('pointerdown', () => this.callbackOnClick!(index)));
     this.callbackOnClick = callback.bind(context);
-    this.backgrounds.forEach((item, index) => item.on('pointerdown', () => this.callbackOnClick!(index)));
+    this.backgrounds.forEach((item, index) => {
+      item.removeAllListeners("pointerdown");
+      if (index < this.itemCount)
+        item.on('pointerdown', () => this.callbackOnClick!(index));
+    });
   }
 
   stealItem(index: number, pos: {x: number, y: number})
@@ -153,12 +159,16 @@ export class MenuGrid
 
   private placeImages()
   {
-    this.doForGrid((row: number, col: number) =>
+    this.backgrounds.forEach((background, index) =>
     {
-      const index = row * this.sizeGrid.x + col;
-      const pos = {x: this.center.x + (col - this.midOfGrid.x) * this.gaps.x,
-        y: this.center.y + (row - this.midOfGrid.y) * this.gaps.y};
-      this.backgrounds[index].setPosition(pos.x, pos.y);
+      if (index >= this.itemCount)
+      {
+        background.setVisible(false);
+        return;
+      }
+      const pos = this.getItemPosition(index);
+      background.setVisible(true);
+      background.setPosition(pos.x, pos.y);
     });
   }
 
@@ -166,14 +176,17 @@ export class MenuGrid
   {
     if (!this.overlay || !this.overlayOffsets)
       return ;
-    this.doForGrid((row: number, col: number) =>
+    this.overlay.forEach((overlay, index) =>
     {
-      const index = row * this.sizeGrid.x + col;
-      if (index >= this.overlay!.length || index >= this.overlayOffsets!.length)
+      if (index >= this.itemCount || index >= this.overlayOffsets!.length)
+      {
+        overlay.setVisible(false);
         return ;
-      const pos = { x: this.center.x + (col - this.midOfGrid.x) * this.gaps.x + this.overlayOffsets![index].x,
-                    y: this.center.y + (row - this.midOfGrid.y) * this.gaps.y + this.overlayOffsets![index].y};
-      this.overlay![index].setPosition(pos.x, pos.y);
+      }
+      const pos = this.getItemPosition(index);
+      overlay.setVisible(true);
+      overlay.setPosition(pos.x + this.overlayOffsets![index].x,
+        pos.y + this.overlayOffsets![index].y);
     });
   }
 
@@ -181,26 +194,37 @@ export class MenuGrid
   {
     if (!this.titles)
       return ;
-    this.doForGrid((row: number, col: number) =>
+    this.titles.forEach((item, index) =>
     {
-      const index = row * this.sizeGrid.x + col;
-      if (index >= this.titles!.length)
+      if (index >= this.itemCount)
+      {
+        item.setVisible(false);
         return ;
-      const pos = { x: this.center.x + (col - this.midOfGrid.x) * this.gaps.x,
-                    y: this.center.y + (row - this.midOfGrid.y) * this.gaps.y + MG_TITLE_GAP};
-      const item = this.titles![index];
-      item.setPosition(pos.x - item.width / 2, pos.y + this.sizeItem.h / 2);
+      }
+      const pos = this.getItemPosition(index);
+      item.setVisible(true);
+      item.setPosition(pos.x - item.width / 2,
+        pos.y + this.sizeItem.h / 2 + MG_TITLE_GAP);
     });
   }
 
-  private doForGrid(callback: (row: number, col: number) => void)
+  private setItemCount(count: number)
   {
-    for (let row = 0; row < this.sizeGrid.y; row++)
-    {
-      for (let col = 0; col < this.sizeGrid.x; col++)
-      {
-        callback(row, col);
-      }
-    }
+    this.itemCount = Math.min(Math.max(count, 0), this.backgrounds.length);
+    this.placeImages();
+  }
+
+  private getItemPosition(index: number): {x: number, y: number}
+  {
+    const row = Math.floor(index / this.sizeGrid.x);
+    const rowStart = row * this.sizeGrid.x;
+    const itemsInRow = Math.min(this.sizeGrid.x, this.itemCount - rowStart);
+    const column = index - rowStart;
+    const rowCenter = (itemsInRow - 1) / 2;
+    const gridCenter = (this.sizeGrid.y - 1) / 2;
+    return {
+      x: this.center.x + (column - rowCenter) * this.gaps.x,
+      y: this.center.y + (row - gridCenter) * this.gaps.y,
+    };
   }
 }
