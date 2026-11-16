@@ -301,8 +301,10 @@ export class UIScene extends Phaser.Scene
     else if (mode === "teams")
     {
       const gap = 0.5 * this.window.w * R_SCORE_SIZE;
-      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2 - gap, this.window.h / 2, UI.color_team_red));
-      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2 + gap, this.window.h / 2, UI.color_team_blue));
+      const isOffline = new URLSearchParams(window.location.search).get("mode") === "offline";
+      const teamColors = isOffline ? [UI.color_aux, 0xc41d00] : [UI.color_team_red, UI.color_team_blue];
+      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2 - gap, this.window.h / 2, teamColors[0]));
+      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2 + gap, this.window.h / 2, teamColors[1]));
     }
     this.eventsScene.on("scores", (scores: [string, number, number][], index: number) =>
     {

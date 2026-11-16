@@ -18,6 +18,14 @@ interface OfflineSelection
   mapIndex: number;
 }
 
+interface OfflineParticipant
+{
+  player: Player;
+  name: string;
+  kills: number;
+  deaths: number;
+}
+
 export class OfflinePreview extends Scene
 {
   player:     PlayerClient;
@@ -29,6 +37,7 @@ export class OfflinePreview extends Scene
   private mapConfig:  GameMap;
   private heroIndex:  number;
   private bots: OfflineBot[] = [];
+  private participants: OfflineParticipant[] = [];
 
   constructor()
   {
@@ -68,11 +77,19 @@ export class OfflinePreview extends Scene
     this.events.once("worldConstructed", () =>
     {
       const player = this.sim.offlineAddPlayer(this.config.characters[this.heroIndex].label) as Player;
+      const usedHeroIndices = new Set([this.heroIndex]);
       const botPlayers = Array.from({length: this.getOfflineBotCount()}, () =>
       {
-        const botHeroIndex = this.chooseBotHero();
+        const botHeroIndex = this.chooseBotHero(usedHeroIndices);
+        usedHeroIndices.add(botHeroIndex);
         return this.sim.offlineAddPlayer(this.config.characters[botHeroIndex].label) as Player;
       });
+      this.participants = [player, ...botPlayers].map((participant, index) => ({
+        player: participant,
+        name: index === 0 ? "Player 1" : `IA ${index + 1}`,
+        kills: 0,
+        deaths: 0
+      }));
       this.sim.spawnPlayer(player.id, true);
       botPlayers.forEach((bot) => this.sim.spawnPlayer(bot.id, true));
       this.sim.start();
@@ -167,6 +184,8 @@ export class OfflinePreview extends Scene
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
     this.sim.eventsGame.on("despawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(false));
     this.sim.eventsGame.on("spawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(true));
+    this.sim.eventsGame.on("frag", this.recordFrag, this);
+    this.events.on("endGame", this.emitOfflineScores, this);
   }
 
   private addAudioEventListeners()
@@ -188,11 +207,14 @@ export class OfflinePreview extends Scene
     this.spriteFactory?.clear();
     this.sim = undefined as any;
     this.bots = [];
+    this.participants = [];
     this.overlay = undefined as any;
     this.events.off("move");
     this.events.off("jump");
     this.events.off("action");
     this.events.off("soundOnDestroy");
+    this.events.off("endGame", this.emitOfflineScores, this);
+    this.sim?.eventsGame.off("frag", this.recordFrag, this);
     this.children.removeAll();
   }
 
@@ -204,14 +226,14 @@ export class OfflinePreview extends Scene
     this.player.player = this.sim.getObjectMap().get(id) as Player;
   }
 
-  private chooseBotHero()
+  private chooseBotHero(usedHeroIndices: Set<number>)
   {
-    if (this.config.characters.length < 2)
-      return this.heroIndex;
-    let botHeroIndex = this.heroIndex;
-    while (botHeroIndex === this.heroIndex)
-      botHeroIndex = Math.floor(Math.random() * this.config.characters.length);
-    return botHeroIndex;
+    const availableHeroes = this.config.characters
+      .map((_character, index) => index)
+      .filter((index) => !usedHeroIndices.has(index));
+    if (availableHeroes.length === 0)
+      throw new Error("Offline mode requires a unique character for every participant");
+    return availableHeroes[Math.floor(Math.random() * availableHeroes.length)];
   }
 
   private getOfflineBotCount()
@@ -225,6 +247,39 @@ export class OfflinePreview extends Scene
     if (this.mapConfig.worldConfig.mode !== "teams")
       return player;
     return bots.find((candidate) => candidate.team !== bot.team) ?? player;
+  }
+
+  private recordFrag(victimId: number, killerId: number)
+  {
+    const victim = this.participants.find((participant) => participant.player.id === victimId);
+    const killer = this.participants.find((participant) => participant.player.id === killerId);
+    if (victim)
+      victim.deaths++;
+    if (killer)
+      killer.kills++;
+  }
+
+  private emitOfflineScores()
+  {
+    const scores = this.participants.map((participant) =>
+      [participant.name, participant.kills, participant.deaths] as [string, number, number]);
+    if (this.mapConfig.worldConfig.mode !== "teams")
+    {
+      this.events.emit("scores", scores, 0);
+      return;
+    }
+
+    for (let team = 0; team < 2; team++)
+    {
+      const members = this.participants.filter((participant) => participant.player.team === team);
+      const kills = members.reduce((total, participant) => total + participant.kills, 0);
+      const deaths = members.reduce((total, participant) => total + participant.deaths, 0);
+      this.events.emit("scores", [
+        ["team", kills, deaths] as [string, number, number],
+        ...members.map((participant) =>
+          [participant.name, participant.kills, participant.deaths] as [string, number, number])
+      ], team);
+    }
   }
 
   private placeDecorItem(item: any, scale: number)
