@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import Header from "./components/Header/Header.jsx";
 import { AuthContext } from "./context/AuthProvider.jsx";
-import { languages, translations } from "./lib/translations";
+import { languages } from "./lib/translations";
 
 import HomePage from "./pages/Home/HomePage.jsx";
 import RegisterPage from "./pages/Register/RegisterPage.jsx";
@@ -113,13 +113,10 @@ export default function App() {
 				<Route
 					path="/play"
 					element={
-						<ProtectedRoute
-							isAllowed={isAuthenticated}
-							isLoading={isLoadingAuth}
-							redirectTo="/login"
-						>
-							<PlayPage selectedLanguage={selectedLanguage} />
-						</ProtectedRoute>
+						<PlayPage
+							selectedLanguage={selectedLanguage}
+							isAuthenticated={isAuthenticated}
+						/>
 					}
 				/>
 

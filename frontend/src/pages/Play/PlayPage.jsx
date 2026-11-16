@@ -11,7 +11,6 @@ import { listenForGameProfileRequest } from "../../api/Match/GameProfile.js";
 import { sendMatchResult } from "../../api/Match/SendMatch.js";
 
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
-import FriendPanel from "../../components/Friends/FriendPanel.jsx";
 import config from "../../../../game-service/public/config/config.json";
 
 const GAME_WIDTH = config.server.windowWidth + 300;
@@ -26,16 +25,22 @@ async function checkGameReachable() {
 	});
 }
 
-function renderLaunchButtons({ onLaunchRegular, onLaunchOffline }) {
+function renderLaunchButtons({
+	onLaunchRegular,
+	onLaunchOffline,
+	offlineOnly,
+}) {
 	return (
 		<div className="PlayLaunchButtons">
-			<button
-				type="button"
-				className="PlayLaunchButton"
-				onClick={onLaunchRegular}
-			>
-				Launch Regular Game
-			</button>
+			{!offlineOnly && (
+				<button
+					type="button"
+					className="PlayLaunchButton"
+					onClick={onLaunchRegular}
+				>
+					Launch Regular Game
+				</button>
+			)}
 			<button
 				type="button"
 				className="PlayLaunchButton"
@@ -69,17 +74,26 @@ function renderGameFrame({ gameSrc }) {
 	);
 }
 
-export default function PlayPage({ selectedLanguage }) {
+export default function PlayPage({ selectedLanguage, isAuthenticated }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const [gameSrc, setGameSrc] = useState("");
 	const [gameError, setGameError] = useState("");
 	const { user } = useContext(AuthContext);
+	const offlineOnly = !isAuthenticated;
 
 	useEffect(() => {
+		if (offlineOnly) {
+			return undefined;
+		}
+
 		return listenForGameProfileRequest(() => user);
-	}, [user]);
+	}, [offlineOnly, user]);
 
 	useEffect(() => {
+		if (offlineOnly) {
+			return undefined;
+		}
+
 		return listenForLastMatch(async (result) => {
 			// console.log("Last match result received from game:", result);
 
@@ -90,7 +104,7 @@ export default function PlayPage({ selectedLanguage }) {
 				console.error("Could not send match result to backend:", error);
 			}
 		});
-	}, []);
+	}, [offlineOnly]);
 
 	async function launchGame(mode) {
 		setGameError("");
@@ -117,6 +131,7 @@ export default function PlayPage({ selectedLanguage }) {
 				{renderLaunchButtons({
 					onLaunchRegular: () => launchGame("regular"),
 					onLaunchOffline: () => launchGame("offline"),
+					offlineOnly,
 				})}
 				{gameError && <p className="GameErrorText">{gameError}</p>}
 				{renderGameFrame({ gameSrc })}
