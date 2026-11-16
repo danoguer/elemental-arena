@@ -28,7 +28,7 @@ export class OfflinePreview extends Scene
   private config:     GameConstructData;
   private mapConfig:  GameMap;
   private heroIndex:  number;
-  private bot?: OfflineBot;
+  private bots: OfflineBot[] = [];
 
   constructor()
   {
@@ -68,12 +68,19 @@ export class OfflinePreview extends Scene
     this.events.once("worldConstructed", () =>
     {
       const player = this.sim.offlineAddPlayer(this.config.characters[this.heroIndex].label) as Player;
-      const botHeroIndex = this.chooseBotHero();
-      const botPlayer = this.sim.offlineAddPlayer(this.config.characters[botHeroIndex].label) as Player;
-      this.bot = new OfflineBot(this.sim, botPlayer, player);
+      const botPlayers = Array.from({length: this.getOfflineBotCount()}, () =>
+      {
+        const botHeroIndex = this.chooseBotHero();
+        return this.sim.offlineAddPlayer(this.config.characters[botHeroIndex].label) as Player;
+      });
       this.sim.spawnPlayer(player.id, true);
-      this.sim.spawnPlayer(botPlayer.id, true);
+      botPlayers.forEach((bot) => this.sim.spawnPlayer(bot.id, true));
       this.sim.start();
+      this.bots = botPlayers.map((bot) =>
+      {
+        const target = this.getBotTarget(bot, player, botPlayers);
+        return new OfflineBot(this.sim, bot, target);
+      });
       this.reconcileSprites();
       this.debugTiles();
       this.constructPlayerClient(player.id);
@@ -89,7 +96,7 @@ export class OfflinePreview extends Scene
   {
     if (this.sim.isActive())
     {
-      this.bot?.update();
+      this.bots.forEach((bot) => bot.update());
       if (this.sim.update())
       {
         const input = this.sim.getInput();
@@ -180,7 +187,7 @@ export class OfflinePreview extends Scene
     this.player = undefined as any;
     this.spriteFactory?.clear();
     this.sim = undefined as any;
-    this.bot = undefined;
+    this.bots = [];
     this.overlay = undefined as any;
     this.events.off("move");
     this.events.off("jump");
@@ -205,6 +212,19 @@ export class OfflinePreview extends Scene
     while (botHeroIndex === this.heroIndex)
       botHeroIndex = Math.floor(Math.random() * this.config.characters.length);
     return botHeroIndex;
+  }
+
+  private getOfflineBotCount()
+  {
+    const configuredPlayers = this.mapConfig.worldConfig.numPlayers;
+    return Math.max(1, Math.min(3, configuredPlayers - 1));
+  }
+
+  private getBotTarget(bot: Player, player: Player, bots: Player[])
+  {
+    if (this.mapConfig.worldConfig.mode !== "teams")
+      return player;
+    return bots.find((candidate) => candidate.team !== bot.team) ?? player;
   }
 
   private placeDecorItem(item: any, scale: number)

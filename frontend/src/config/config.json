@@ -9,14 +9,6 @@
       "thumb": { "label": "duel_thumb", "fileName": "/assets/ui/map_duel_cave.png"}
     },
     {
-      "label": "cave_chaos",
-      "data": { "label": "cave_2_objects", "fileName": "/assets/maps/cave_2.2_ffa.json" },
-      "mapImage": { "label": "cave_1_map_image", "fileName": "/assets/tiles/cave_2.2.png" },
-      "background": { "label": "cave_1_background", "fileName": "/assets/tiles/cavern_back.png"},
-      "backLayers":[{"label": "cave_1_backOverlay", "fileName": "/assets/tiles/cavern_back_walls.png"}],
-      "thumb": { "label": "chaos_thumb", "fileName": "/assets/ui/map_chaos_cave.png"}
-    },
-    {
       "label": "fortress",
       "data": { "label": "fortress_objects", "fileName": "/assets/maps/fortress_1.1_team.json" },
       "mapImage": { "label": "fortress_map_image", "fileName": "/assets/tiles/fortress_1.2.png" },

@@ -144,7 +144,7 @@ game service, Prometheus, and Grafana.
 
 ### Game networking and simulation
 
-- **Maps:** `cave_duel` (2 players), `cave_chaos` (4 players), and `fortress` (4 players).
+- **Maps:** `cave_duel` (1v1) and `fortress` (2v2).
 - **Modes:** The cave maps use free-for-all; fortress uses teams. Map settings also specify match duration.
 - **Match lifecycle:** The match manager maintains pending matches by map, queues players for their selected map, and starts a match when its configured player count is ready. `maxMatches` is set in `game-service/public/config/config.json`.
 - **Simulation:** The server runs the simulation at the configured 60 FPS. The game service emits state snapshots on every set number of ticks; clients predict locally and reconcile against received snapshots.

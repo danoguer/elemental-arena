@@ -145,10 +145,10 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player || this.spawners.length === 0)
       return ;
-    this.eventsGame.emit("spawn", id);
-    player.state.isInvulnerable = false;
     if (reset)
       player.reset();
+    player.state.isInvulnerable = false;
+    this.eventsGame.emit("spawn", id);
   }
 
   despawnPlayer(id: number)
