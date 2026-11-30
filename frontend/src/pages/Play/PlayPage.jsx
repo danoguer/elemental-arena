@@ -1,5 +1,6 @@
 import "./PlayPage.css";
 import { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
 import {
 	GAME_FRONTEND_ORIGIN,
@@ -28,31 +29,34 @@ async function checkGameReachable() {
 function renderLaunchButtons({
 	onLaunchRegular,
 	onLaunchOffline,
-	offlineOnly,
+	isAuthenticated,
+	currentTranslations,
+	selectedMode,
 }) {
 	return (
 		<div className="PlayLaunchButtons">
-			{!offlineOnly && (
-				<button
-					type="button"
-					className="PlayLaunchButton"
-					onClick={onLaunchRegular}
-				>
-					Launch Regular Game
-				</button>
-			)}
 			<button
 				type="button"
-				className="PlayLaunchButton"
+				className={`PlayLaunchButton ${selectedMode === "regular" ? "PlayLaunchButton--active" : ""}`}
+				onClick={onLaunchRegular}
+			>
+				{currentTranslations.playOnline}
+			</button>
+			<button
+				type="button"
+				className={`PlayLaunchButton ${selectedMode === "offline" ? "PlayLaunchButton--active" : ""}`}
 				onClick={onLaunchOffline}
 			>
-				Launch Offline Game
+				{currentTranslations.playOffline}
 			</button>
+			{!isAuthenticated && (
+				<p className="PlayAuthHint">{currentTranslations.playOnlineAuthRequired}</p>
+			)}
 		</div>
 	);
 }
 
-function renderGameFrame({ gameSrc }) {
+function renderGameFrame({ gameSrc, currentTranslations }) {
 	return (
 		<div
 			className="GameFrame"
@@ -67,7 +71,8 @@ function renderGameFrame({ gameSrc }) {
 				/>
 			) : (
 				<div className="GameFramePlaceholder">
-					Press a launch button to start the game inside this frame.
+					<span className="PlaceholderGlyph" aria-hidden="true">✦</span>
+					<span>{currentTranslations.ctaTitle}</span>
 				</div>
 			)}
 		</div>
@@ -76,21 +81,21 @@ function renderGameFrame({ gameSrc }) {
 
 export default function PlayPage({ selectedLanguage, isAuthenticated }) {
 	const currentTranslations = translations[selectedLanguage.code];
+	const navigate = useNavigate();
 	const [gameSrc, setGameSrc] = useState("");
 	const [gameError, setGameError] = useState("");
+	const [selectedMode, setSelectedMode] = useState("");
 	const { user } = useContext(AuthContext);
-	const offlineOnly = !isAuthenticated;
-
 	useEffect(() => {
-		if (offlineOnly) {
+		if (!isAuthenticated) {
 			return undefined;
 		}
 
 		return listenForGameProfileRequest(() => user);
-	}, [offlineOnly, user]);
+	}, [isAuthenticated, user]);
 
 	useEffect(() => {
-		if (offlineOnly) {
+		if (!isAuthenticated) {
 			return undefined;
 		}
 
@@ -104,12 +109,18 @@ export default function PlayPage({ selectedLanguage, isAuthenticated }) {
 				console.error("Could not send match result to backend:", error);
 			}
 		});
-	}, [offlineOnly]);
+	}, [isAuthenticated]);
 
 	async function launchGame(mode) {
+		if (mode === "regular" && !isAuthenticated) {
+			navigate("/register");
+			return;
+		}
+
 		setGameError("");
 		try {
 			await checkGameReachable();
+			setSelectedMode(mode);
 			setGameSrc(
 				gameFrontendUrl(
 					mode === "offline" ? "/?mode=offline" : "/",
@@ -126,15 +137,43 @@ export default function PlayPage({ selectedLanguage, isAuthenticated }) {
 	return (
 		<PageBackground>
 			<div className="PlayPage">
-				<h1>{currentTranslations.navPlay}</h1>
-				<p> </p>
+				<header className="PlayHeader">
+					<div>
+						<p className="PlayEyebrow">ELEMENTAL ARENA</p>
+						<h1>{currentTranslations.navPlay}</h1>
+					</div>
+					<p className="PlayDescription">{currentTranslations.heroSubtitle}</p>
+				</header>
 				{renderLaunchButtons({
 					onLaunchRegular: () => launchGame("regular"),
 					onLaunchOffline: () => launchGame("offline"),
-					offlineOnly,
+					isAuthenticated,
+					currentTranslations,
+					selectedMode,
 				})}
 				{gameError && <p className="GameErrorText">{gameError}</p>}
-				{renderGameFrame({ gameSrc })}
+				<section className="PlayStage">
+					<div className="PlayStageHeader">
+						<span className="PlayStageTitle">Elemental Arena</span>
+						<span
+							className={`PlayStageStatus ${gameSrc ? "PlayStageStatus--active" : ""}`}
+							aria-label={
+								gameSrc
+									? selectedMode === "offline"
+										? currentTranslations.playOffline
+										: currentTranslations.playOnline
+									: currentTranslations.ctaTitle
+							}
+						>
+							<span aria-hidden="true" />
+							{gameSrc &&
+								(selectedMode === "offline"
+									? currentTranslations.playOffline
+									: currentTranslations.playOnline)}
+						</span>
+					</div>
+					{renderGameFrame({ gameSrc, currentTranslations })}
+				</section>
 			</div>
 		</PageBackground>
 	);

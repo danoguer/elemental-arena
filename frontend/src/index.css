@@ -10,7 +10,18 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  background: #0f172a;
+  color: #f8fafc;
+  background: #080b16;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --color-ink: #080b16;
+  --color-surface: rgba(15, 20, 38, 0.78);
+  --color-surface-strong: rgba(11, 15, 30, 0.94);
+  --color-border: rgba(190, 197, 255, 0.14);
+  --color-text-muted: #aab4ca;
+  --color-accent: #ff9a45;
+  --color-accent-bright: #ffc274;
+  --color-violet: #9584ff;
 }
 
 * {
@@ -26,7 +37,11 @@ body,
 
 body {
   min-width: 320px;
-  background: #0f172a;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(101, 80, 207, 0.19), transparent 55%),
+    #080b16;
+  overflow-x: hidden;
 }
 
 a {
@@ -37,4 +52,19 @@ a {
 button,
 input {
   font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: #fff;
+  background: rgba(255, 154, 69, 0.48);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 3px;
 }

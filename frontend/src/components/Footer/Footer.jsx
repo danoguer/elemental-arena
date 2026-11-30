@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import "./Footer.css";
-import React from "react";
 
 const FOOTER_LINKS = [
 	{ href: "/", key: "navHome" },
@@ -9,24 +8,11 @@ const FOOTER_LINKS = [
 	{ href: "/terms", key: "navTerms" },
 ];
 
-function renderFooterTools(currentTranslations)
-{
-	return (
-		<div className="FooterTools">
-			<p className="ToolTitle">{currentTranslations.featuresTitle}</p>
-			<p className="ToolElement">{currentTranslations.features[0].title}</p>
-			<p className="ToolElement">{currentTranslations.features[1].title}</p>
-			<p className="ToolElement">{currentTranslations.features[2].title}</p>
-			<p className="ToolElement">{currentTranslations.features[3].title}</p>
-		</div>
-	);
-}
-
 function renderFooterBrand(currentTranslations)
 {
 	return (
 		<div className="FooterBrand">
-			<h3 className="FooterTitle">Ft Transcendence</h3>
+			<h3 className="FooterTitle">Elemental Arena</h3>
 			<p className="FooterSubtitle">{currentTranslations.footerTagline}</p>
 		</div>
 	);
@@ -64,7 +50,6 @@ export default function Footer({ currentTranslations })
 				{renderFooterBrand(currentTranslations)}
 				{renderFooterLinks(currentTranslations)}
 				{renderFooterBottom(currentTranslations)}
-				{/* {renderFooterTools(currentTranslations)} */}
 			</div>
 		</footer>
 	);

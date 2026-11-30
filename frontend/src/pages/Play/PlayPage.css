@@ -1,42 +1,246 @@
 @import "tailwindcss";
 
 .PlayPage {
-	@apply min-h-screen flex flex-col justify-center items-center gap-3 p-4
-		text-white [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
+	display: flex;
+	width: min(100% - 2.5rem, 80rem);
+	min-height: calc(100dvh - 4.5rem);
+	flex-direction: column;
+	gap: 1.25rem;
+	margin: 0 auto;
+	padding: clamp(2rem, 5vw, 3.75rem) 0;
+	color: #f7f8ff;
+}
+
+.PlayHeader {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.5rem;
+}
+
+.PlayEyebrow,
+.RegisterEyebrow {
+	margin: 0 0 0.45rem;
+	color: #ffb56b;
+	font-size: 0.68rem;
+	font-weight: 800;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+.PlayHeader h1 {
+	margin: 0;
+	font-size: clamp(2.5rem, 6vw, 4rem);
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.07em;
+}
+
+.PlayDescription {
+	max-width: 29rem;
+	margin: 0 0 0.15rem;
+	color: #aab4ca;
+	font-size: 0.95rem;
+	line-height: 1.7;
 }
 
 .PlayLaunchButtons {
-	@apply flex flex-wrap justify-center gap-3;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem;
 }
 
 .PlayLaunchButton {
-	@apply px-5 py-2.5 rounded-lg border border-indigo-400/60
-		bg-indigo-950/70 text-white font-semibold cursor-pointer
-		duration-300 hover:bg-orange-600 hover:border-orange-400;
+	display: inline-flex;
+	min-height: 2.85rem;
+	align-items: center;
+	justify-content: center;
+	padding: 0.7rem 1.1rem;
+	border: 1px solid rgba(206, 214, 255, 0.17);
+	border-radius: 0.8rem;
+	color: #dce2f1;
+	background: rgba(18, 23, 42, 0.82);
+	font-size: 0.87rem;
+	font-weight: 750;
+	cursor: pointer;
+	transition:
+		transform 160ms ease,
+		border-color 160ms ease,
+		color 160ms ease,
+		background-color 160ms ease,
+		box-shadow 160ms ease;
+}
+
+.PlayLaunchButton:hover {
+	transform: translateY(-1px);
+	border-color: rgba(255, 194, 116, 0.52);
+	color: #fff;
+	background: rgba(37, 39, 62, 0.92);
+}
+
+.PlayLaunchButton--active {
+	border-color: rgba(255, 194, 116, 0.65);
+	color: #211008;
+	background: linear-gradient(135deg, #ffc274, #ff9145);
+	box-shadow: 0 8px 22px rgba(255, 126, 46, 0.19);
+}
+
+.PlayAuthHint {
+	flex-basis: 100%;
+	margin: 0.15rem 0 0;
+	color: #aab4ca;
+	font-size: 0.78rem;
 }
 
 .GameErrorText {
-	@apply max-w-lg text-center text-sm text-red-300;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0;
+	padding: 0.8rem 1rem;
+	border: 1px solid rgba(255, 115, 115, 0.28);
+	border-radius: 0.75rem;
+	color: #ffc0c0;
+	background: rgba(80, 20, 32, 0.55);
+	font-size: 0.85rem;
+}
+
+.PlayStage {
+	min-width: 0;
+	padding: 0.75rem;
+	border: 1px solid rgba(210, 216, 255, 0.15);
+	border-radius: 1.25rem;
+	background:
+		linear-gradient(145deg, rgba(22, 27, 49, 0.9), rgba(10, 14, 29, 0.94));
+	box-shadow:
+		0 24px 70px rgba(0, 0, 0, 0.32),
+		inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.PlayStageHeader {
+	display: flex;
+	min-height: 2.8rem;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0 0.5rem 0.75rem;
+}
+
+.PlayStageTitle {
+	color: #e8ebf8;
+	font-size: 0.85rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+}
+
+.PlayStageStatus {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: #9aa5bd;
+	font-size: 0.72rem;
+	font-weight: 700;
+}
+
+.PlayStageStatus > span {
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 50%;
+	background: #8c96ad;
+}
+
+.PlayStageStatus--active {
+	color: #b6f3d0;
+}
+
+.PlayStageStatus--active > span {
+	background: #50d493;
+	box-shadow: 0 0 12px rgba(80, 212, 147, 0.7);
 }
 
 .GameFrame {
-	@apply max-w-full border-2 border-indigo-400/40 rounded-xl overflow-hidden
-		shadow-[0_12px_30px_rgb(0_0_0_/_35%)] bg-indigo-950/70;
-	max-height: calc(100vh - 180px);
+	position: relative;
+	max-width: 100%;
+	max-height: calc(100dvh - 15rem);
+	overflow: hidden;
+	border: 1px solid rgba(170, 179, 225, 0.23);
+	border-radius: 0.85rem;
+	background:
+		radial-gradient(ellipse at 50% 40%, rgba(86, 73, 158, 0.23), transparent 60%),
+		#080b16;
+	box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
 }
 
 .GameFrameIFrame {
-	@apply block w-full h-full border-none;
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: transparent;
 }
 
 .GameFramePlaceholder {
-	@apply w-full h-full grid place-items-center p-4 font-medium text-center
-		text-indigo-200/90;
+	display: flex;
+	width: 100%;
+	height: 100%;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	padding: 1.5rem;
+	color: #c1c9de;
+	font-size: clamp(1rem, 2vw, 1.25rem);
+	font-weight: 700;
+	text-align: center;
+}
+
+.PlaceholderGlyph {
+	display: grid;
+	width: 3.5rem;
+	height: 3.5rem;
+	place-items: center;
+	border: 1px solid rgba(255, 194, 116, 0.38);
+	border-radius: 50%;
+	color: #ffc274;
+	background: rgba(255, 154, 69, 0.1);
+	font-size: 1.4rem;
+	box-shadow: 0 0 34px rgba(255, 154, 69, 0.14);
 }
 
 @media (max-width: 1100px) {
+	.PlayPage {
+		width: min(100% - 1.5rem, 80rem);
+	}
+
 	.GameFrame {
 		width: min(95vw, 1024px) !important;
 		height: calc(min(95vw, 1024px) * 0.75) !important;
+		max-height: none;
+	}
+}
+
+@media (max-width: 620px) {
+	.PlayHeader {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.PlayStage {
+		padding: 0.55rem;
+		border-radius: 1rem;
+	}
+
+	.PlayStageHeader {
+		padding-inline: 0.25rem;
+	}
+
+	.PlayLaunchButtons {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.PlayLaunchButton {
+		padding-inline: 0.5rem;
 	}
 }

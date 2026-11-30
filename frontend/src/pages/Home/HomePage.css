@@ -1,198 +1,537 @@
-@reference "tailwindcss";
+@import "tailwindcss";
+
+.HomeContent {
+	width: 100%;
+	max-width: 80rem;
+	margin: 0 auto;
+	padding: 0 clamp(1.25rem, 4vw, 3.5rem) 2rem;
+}
 
 .HeroSection {
-	@apply	flex
-			flex-col
-			items-center
-			text-center
-			gap-4
-			px-4
-			pt-8
-			pb-4
-			sm:px-6
-			sm:pt-12
-			sm:pb-6;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.88fr);
+	align-items: center;
+	gap: clamp(2rem, 6vw, 6rem);
+	min-height: min(36rem, calc(100dvh - 4.5rem));
+	padding: clamp(1.5rem, 4vw, 2.75rem) 0;
+}
+
+.HeroCopy {
+	position: relative;
+	z-index: 1;
+}
+
+.HeroEyebrow,
+.SectionKicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	margin: 0 0 1.25rem;
+	color: #ffc274;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+.HeroEyebrowMark {
+	color: #ff9a45;
+	font-size: 1.1rem;
 }
 
 .HeroTitle {
-	@apply font-[Anton]
-		text-4xl
-		text-yellow-400
-		tracking-wide
-		sm:text-5xl
-		lg:text-6xl;
+	max-width: 11ch;
+	margin: 0;
+	color: #fff8ec;
+	font-size: clamp(3.35rem, 7vw, 6.8rem);
+	font-weight: 900;
+	line-height: 0.95;
+	letter-spacing: -0.075em;
+	text-wrap: balance;
+	text-shadow: 0 10px 60px rgba(255, 140, 62, 0.15);
 }
 
 .HeroSubtitle {
-	@apply text-base
-		text-indigo-200
-		max-w-xl
-		px-2
-		sm:text-lg;
+	max-width: 39rem;
+	margin: 1rem 0 0;
+	color: #bac3d8;
+	font-size: clamp(0.9rem, 1.2vw, 1rem);
+	line-height: 1.6;
 }
 
-.HeroButton {
-	@apply bg-orange-600
-		hover:bg-orange-500
-		text-white
-		font-semibold
-		rounded-lg
-		px-6
-		py-3
-		w-full
-		max-w-xs
-		duration-300
-		cursor-pointer
-		sm:w-auto;
+.HeroActions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.85rem;
+	margin-top: 1.25rem;
+}
+
+.HeroButton,
+.HeroSecondaryButton,
+.CtaButton {
+	display: inline-flex;
+	min-height: 3.25rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.8rem;
+	padding: 0.85rem 1.4rem;
+	border: 1px solid transparent;
+	border-radius: 0.85rem;
+	font-weight: 750;
+	transition:
+		transform 180ms ease,
+		border-color 180ms ease,
+		background-color 180ms ease,
+		box-shadow 180ms ease;
+}
+
+.HeroButton,
+.CtaButton {
+	color: #211008;
+	background: linear-gradient(135deg, #ffc274, #ff9145);
+	box-shadow: 0 10px 30px rgba(255, 126, 46, 0.22);
+}
+
+.HeroButton:hover,
+.CtaButton:hover {
+	transform: translateY(-2px);
+	background: linear-gradient(135deg, #ffd08d, #ffa45a);
+	box-shadow: 0 14px 36px rgba(255, 126, 46, 0.3);
+}
+
+.HeroButton span {
+	font-size: 1.15rem;
+}
+
+.HeroSecondaryButton {
+	border-color: rgba(215, 220, 255, 0.19);
+	color: #e6e9f4;
+	background: rgba(13, 17, 34, 0.55);
+}
+
+.HeroSecondaryButton:hover {
+	transform: translateY(-2px);
+	border-color: rgba(255, 194, 116, 0.55);
+	background: rgba(33, 35, 62, 0.76);
+}
+
+.HeroStats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.75rem;
+	margin-top: 1.5rem;
+	padding-top: 0.9rem;
+	border-top: 1px solid rgba(215, 220, 255, 0.13);
+}
+
+.HeroStat {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.HeroStatValue {
+	color: #fff8ec;
+	font-size: 1.1rem;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+}
+
+.HeroStatLabel {
+	color: #8f9ab3;
+	font-size: 0.72rem;
+	font-weight: 650;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+}
+
+.HeroVisual {
+	position: relative;
+	isolation: isolate;
+	min-height: 18rem;
+	overflow: hidden;
+	border: 1px solid rgba(219, 212, 255, 0.2);
+	border-radius: 1.75rem;
+	background:
+		radial-gradient(ellipse at 50% 30%, rgba(255, 144, 74, 0.2), transparent 55%),
+		linear-gradient(145deg, rgba(28, 27, 55, 0.95), rgba(11, 14, 30, 0.96));
+	box-shadow:
+		0 30px 90px rgba(0, 0, 0, 0.4),
+		inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.HeroVisual::before,
+.HeroVisual::after {
+	position: absolute;
+	z-index: -1;
+	content: "";
+	pointer-events: none;
+}
+
+.HeroVisual::before {
+	inset: 10%;
+	border: 1px solid rgba(191, 181, 255, 0.13);
+	border-radius: 50%;
+	transform: scaleX(0.82);
+}
+
+.HeroVisual::after {
+	top: 18%;
+	left: 50%;
+	width: 15rem;
+	height: 15rem;
+	border-radius: 50%;
+	background: rgba(140, 117, 255, 0.2);
+	filter: blur(80px);
+	transform: translateX(-50%);
+}
+
+.HeroVisualGrid {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image:
+		linear-gradient(rgba(225, 225, 255, 0.035) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(225, 225, 255, 0.035) 1px, transparent 1px);
+	background-size: 2.5rem 2.5rem;
+	mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+.HeroVisualIndex {
+	position: absolute;
+	top: 1.4rem;
+	right: 1.5rem;
+	color: #fff;
+	font-size: 1.1rem;
+	font-weight: 850;
+	letter-spacing: 0.08em;
+}
+
+.HeroVisualIndex span {
+	color: #858da7;
+	font-size: 0.8rem;
+}
+
+.HeroFighterImage {
+	position: absolute;
+	top: 10%;
+	left: 8%;
+	width: 84%;
+	height: 70%;
+	object-fit: contain;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.28));
+	transition: transform 350ms ease;
+}
+
+.HeroVisual:hover .HeroFighterImage {
+	transform: translateY(-5px) scale(1.025);
+}
+
+.HeroVisual--expanded {
+	min-height: 21rem;
+	transform: scale(1.025);
+}
+
+.HeroFighterImage--selected {
+	transform: scale(1.13);
+}
+
+.HeroVisual--expanded:hover .HeroFighterImage--selected {
+	transform: translateY(-5px) scale(1.16);
+}
+
+.HeroVisualCaption {
+	position: absolute;
+	right: 1rem;
+	bottom: 1rem;
+	left: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1rem 1.1rem;
+	border: 1px solid rgba(255, 255, 255, 0.13);
+	border-radius: 1rem;
+	background: rgba(8, 11, 22, 0.78);
+	backdrop-filter: blur(16px);
+}
+
+.HeroVisualLabel {
+	color: #ffb56b;
+	font-size: 0.65rem;
+	font-weight: 800;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
+.HeroVisualCaption h2 {
+	margin: 0.25rem 0 0;
+	color: #fff;
+	font-size: 1.15rem;
+	font-weight: 800;
+}
+
+.HeroVisualArrow {
+	display: grid;
+	width: 2.5rem;
+	height: 2.5rem;
+	place-items: center;
+	border: 1px solid rgba(255, 255, 255, 0.17);
+	border-radius: 50%;
+	color: #ffc274;
+	font-size: 1.1rem;
 }
 
 .RosterSection {
-	@apply flex
-		flex-col
-		items-center
-		gap-6
-		px-4
-		pt-4
-		pb-12
-		max-w-6xl
-		mx-auto
-		sm:px-6
-		sm:pb-16;
+	padding: 1.25rem 0 2rem;
+}
+
+.RosterHeading {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.85rem;
+}
+
+.RosterHeading .SectionKicker {
+	margin-bottom: 0;
+	color: #929cb3;
 }
 
 .SectionTitle {
-	@apply font-[Anton]
-		text-2xl
-		text-yellow-400
-		text-center
-		tracking-wide
-		sm:text-3xl;
+	margin: 0;
+	color: #fff8ec;
+	font-size: clamp(1.5rem, 3vw, 2rem);
+	font-weight: 850;
+	letter-spacing: -0.045em;
 }
 
 .RosterGrid {
-	@apply grid
-		grid-cols-2
-		sm:grid-cols-3
-		lg:grid-cols-6
-		gap-4
-		w-full;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
 }
 
 .FighterCard {
-	@apply bg-indigo-950/60
-		border
-		border-indigo-800
-		rounded-2xl
-		p-3
-		flex
-		flex-col
-		items-center
-		gap-2
-		duration-300
-		hover:border-orange-500
-		hover:-translate-y-1;
+	position: relative;
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding: 0.55rem;
+	overflow: hidden;
+	border: 1px solid rgba(210, 216, 255, 0.12);
+	border-radius: 1rem;
+	background: linear-gradient(150deg, rgba(19, 24, 45, 0.91), rgba(10, 14, 29, 0.84));
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.13);
+	transition:
+		transform 180ms ease,
+		border-color 180ms ease,
+		box-shadow 180ms ease;
+}
+
+.FighterSelect {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	background: transparent;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.FighterCard--selected {
+	border-color: rgba(255, 173, 100, 0.58);
+	background: linear-gradient(150deg, rgba(47, 35, 44, 0.94), rgba(13, 17, 32, 0.92));
+	box-shadow: 0 0 0 1px rgba(255, 173, 100, 0.12), 0 12px 30px rgba(255, 126, 46, 0.08);
+}
+
+.FighterCard--selected .FighterImageWrap {
+	border-color: rgba(255, 194, 116, 0.3);
+}
+
+.FighterCard:hover {
+	transform: translateY(-4px);
+	border-color: rgba(255, 173, 100, 0.5);
+	box-shadow: 0 18px 38px rgba(0, 0, 0, 0.27);
+}
+
+.FighterImageWrap {
+	position: relative;
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 0.7rem;
+	background:
+		radial-gradient(ellipse at 50% 100%, rgba(108, 94, 182, 0.14), transparent 70%),
+		#101426;
 }
 
 .FighterImage {
-	@apply w-full
-		aspect-square
-		object-contain
-		rounded-lg
-		bg-indigo-900/40
-		p-2
-		[image-rendering:pixelated];
+	display: block;
+	width: 100%;
+	aspect-ratio: 1.35;
+	object-fit: contain;
+	image-rendering: pixelated;
+	transition: transform 250ms ease;
+}
+
+.FighterCard:hover .FighterImage {
+	transform: scale(1.04);
+}
+
+.FighterIndex {
+	position: absolute;
+	top: 0.55rem;
+	left: 0.6rem;
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 0.65rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
 }
 
 .FighterName {
-	@apply text-white
-		font-semibold
-		text-base
-		sm:text-lg;
+	margin: 0.35rem 0 0;
+	color: #f7f8ff;
+	font-size: 0.82rem;
+	font-weight: 780;
 }
 
 .FighterDescription {
-	@apply text-indigo-300
-		text-xs
-		text-center
-		sm:text-sm;
-}
-
-.FeaturesSection {
-	@apply flex
-		flex-col
-		items-center
-		gap-8
-		px-4
-		py-12
-		max-w-6xl
-		mx-auto
-		sm:px-6
-		sm:py-16;
-}
-
-.FeaturesGrid {
-	@apply grid
-		grid-cols-1
-		sm:grid-cols-2
-		lg:grid-cols-3
-		gap-6
-		w-full;
-}
-
-.FeatureCard {
-	@apply bg-indigo-950/60
-		border
-		border-indigo-800
-		rounded-2xl
-		p-6
-		flex
-		flex-col
-		gap-2;
-}
-
-.FeatureTitle {
-	@apply text-yellow-400
-		font-semibold
-		text-xl;
-}
-
-.FeatureText {
-	@apply text-indigo-200
-		text-sm;
+	margin: 0;
+	color: #9da8c0;
+	font-size: 0.68rem;
+	line-height: 1.4;
 }
 
 .CtaSection {
-	@apply flex
-		flex-col
-		items-center
-		gap-6
-		px-4
-		py-16
-		text-center
-		sm:py-20;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.2rem;
+	margin: 0 auto 1rem;
+	padding: clamp(1.25rem, 3vw, 2rem) 1.5rem;
+	overflow: hidden;
+	border: 1px solid rgba(255, 190, 125, 0.2);
+	border-radius: 1.5rem;
+	background:
+		radial-gradient(ellipse at 50% 0%, rgba(255, 154, 69, 0.15), transparent 55%),
+		rgba(11, 15, 30, 0.8);
+	text-align: center;
+}
+
+.CtaSection .SectionKicker {
+	margin: 0;
 }
 
 .CtaTitle {
-	@apply font-[Anton]
-		text-3xl
-		text-white
-		brightness-250
-		tracking-wide
-		font-bold
-		sm:text-4xl;
+	margin: 0;
+	color: #fff8ec;
+	font-size: clamp(1.5rem, 3vw, 2rem);
+	font-weight: 850;
+	letter-spacing: -0.055em;
 }
 
-.CtaButton {
-	@apply bg-orange-600
-		hover:bg-orange-500
-		text-white
-		font-semibold
-		rounded-lg
-		px-8
-		py-3
-		w-full
-		max-w-xs
-		duration-300
-		cursor-pointer
-		sm:w-auto;
+@media (min-width: 640px) {
+	.RosterGrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	.FighterCard {
+		padding: 0.6rem;
+	}
+}
+
+@media (min-width: 760px) {
+	.RosterGrid {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 800px) {
+	.HeroSection {
+		grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.8fr);
+		gap: 1.5rem;
+	}
+
+	.HeroVisual {
+		min-height: 17rem;
+	}
+
+	.HeroVisual--expanded {
+		min-height: 20rem;
+	}
+}
+
+@media (max-width: 680px) {
+	.HomeContent {
+		padding-bottom: 3rem;
+	}
+
+	.HeroSection {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+		min-height: 0;
+		padding: 2.25rem 0 1.5rem;
+	}
+
+	.HeroTitle {
+		max-width: 12ch;
+		font-size: clamp(3.25rem, 14vw, 5rem);
+	}
+
+	.HeroStats {
+		margin-top: 2rem;
+	}
+
+	.HeroVisual {
+		min-height: min(18rem, 65vw);
+	}
+
+	.RosterSection {
+		padding-top: 1rem;
+	}
+
+	.RosterHeading {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+}
+
+@media (max-width: 420px) {
+	.HeroActions {
+		gap: 0.55rem;
+	}
+
+	.HeroButton,
+	.HeroSecondaryButton {
+		min-height: 2.8rem;
+		padding: 0.7rem 0.9rem;
+		font-size: 0.82rem;
+	}
+
+	.HeroStatLabel {
+		font-size: 0.62rem;
+	}
+
+	.FighterDescription {
+		font-size: 0.65rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
 }

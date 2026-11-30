@@ -5,9 +5,9 @@
 {
 	@apply	w-full
 			p-6
-			bg-indigo-950
 			border-t
-			border-indigo-800;
+			border-white/10;
+	background: rgba(10, 7, 18, 0.9);
 }
 
 .FooterContainer
@@ -72,4 +72,53 @@
 {
 	@apply	text-sm
 			text-indigo-400;
+}
+
+.FooterSection {
+	padding: 2rem clamp(1.25rem, 4vw, 3rem) 1.25rem;
+	border-color: rgba(216, 222, 255, 0.1);
+	background: rgba(7, 10, 20, 0.88);
+	backdrop-filter: blur(16px);
+}
+
+.FooterContainer {
+	max-width: 80rem;
+	gap: 1.25rem;
+}
+
+.FooterTitle {
+	margin: 0;
+	color: #fff8ec;
+	font-size: 1rem;
+	font-weight: 850;
+	letter-spacing: 0.06em;
+}
+
+.FooterSubtitle {
+	margin: 0;
+	color: #939db4;
+}
+
+.FooterLinks {
+	gap: 0.35rem 1.25rem;
+}
+
+.FooterLink {
+	color: #aab4ca;
+	font-size: 0.82rem;
+}
+
+.FooterLink:hover {
+	color: #ffc274;
+}
+
+.FooterBottom {
+	padding-top: 1rem;
+	border-color: rgba(216, 222, 255, 0.09);
+}
+
+.FooterCopyright {
+	margin: 0;
+	color: #77829a;
+	font-size: 0.75rem;
 }

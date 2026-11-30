@@ -94,7 +94,7 @@
 	word-break: break-word;
 }
 
-.SectionTitle {
+.ProfileContainer .SectionTitle {
 	@apply text-xl font-semibold text-white [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
 }
 
@@ -228,4 +228,87 @@
 
 .OnlineStatus.Offline::before {
 	background: #64748b;
+}
+
+.ProfileContainer {
+	width: min(100% - 2.5rem, 72rem);
+	max-width: none;
+	gap: 1.25rem;
+	margin: 0 auto;
+	padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.ProfileHeader,
+.DebugCard,
+.MatchCard,
+.EditModalCard {
+	border-color: rgba(210, 216, 255, 0.15);
+	border-radius: 1rem;
+	background: rgba(11, 15, 30, 0.86);
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.23);
+	backdrop-filter: blur(14px);
+}
+
+.ProfileHeader {
+	gap: 1.25rem;
+	padding: clamp(1.1rem, 3vw, 2rem);
+}
+
+.AvatarImage {
+	width: 6rem;
+	height: 6rem;
+	border: 1px solid rgba(255, 194, 116, 0.55);
+	border-radius: 1rem;
+}
+
+.ProfileUsername {
+	color: #fff8ec;
+	font-size: clamp(1.35rem, 3vw, 1.8rem);
+	font-weight: 850;
+	letter-spacing: -0.04em;
+}
+
+.ProfileStats,
+.DebugPanelHint {
+	color: #aab4ca;
+}
+
+.SectionTitle {
+	color: #fff8ec;
+	font-size: 1.1rem;
+	font-weight: 800;
+}
+
+.MatchCard {
+	border-radius: 0.75rem;
+	background: rgba(13, 18, 35, 0.86);
+}
+
+.EditProfileButton,
+.UploadAvatarButton {
+	border-color: rgba(255, 194, 116, 0.28);
+	border-radius: 0.7rem;
+	color: #ffc274;
+	background: rgba(255, 154, 69, 0.08);
+}
+
+.EditProfileButton:hover,
+.UploadAvatarButton:hover {
+	border-color: rgba(255, 194, 116, 0.6);
+	background: rgba(255, 154, 69, 0.16);
+}
+
+@media (max-width: 620px) {
+	.ProfileContainer {
+		width: min(100% - 1.5rem, 72rem);
+	}
+
+	.ProfileHeader {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.ProfileInfo {
+		padding: 0;
+	}
 }

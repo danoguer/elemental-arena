@@ -182,6 +182,9 @@ export default {
 	],
 	ctaTitle: "Ready to begin?",
 	ctaButton: "Create account",
+	playOnline: "Play online",
+	playOffline: "Play offline",
+	playOnlineAuthRequired: "Create an account to play online.",
 	/* testing page end */
 
 	/* home features */

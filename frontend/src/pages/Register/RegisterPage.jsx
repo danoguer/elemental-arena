@@ -338,17 +338,13 @@ export default function RegisterPage({ selectedLanguage, })
 
 	return (
 		<RegisterPageBackground>
-			<section className="flex items-center justify-center p-8 px-6 text-yellow-500 uppercase">
-				<h2 className="flex text-3xl font-bold tracking-tight">
-					{currentTranslations.registerTitle}
-				</h2>
-			</section>
-
-			<RegistrationForm
-				currentTranslations={
-					currentTranslations
-				}
-			/>
+			<main className="RegisterPage">
+				<header className="RegisterHeader">
+					<p className="RegisterEyebrow">ELEMENTAL ARENA</p>
+					<h1>{currentTranslations.registerTitle}</h1>
+				</header>
+				<RegistrationForm currentTranslations={currentTranslations} />
+			</main>
 		</RegisterPageBackground>
 	);
 }

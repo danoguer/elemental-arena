@@ -35,6 +35,11 @@ Route::get('/user', function (Request $request) {
     ]);
 });
 
+Route::get(
+    '/leaderboard',
+    [LeaderboardController::class, 'index']
+);
+
 Route::middleware(['last.seen', 'auth:sanctum'
 ])->group(function () {
 
@@ -70,10 +75,5 @@ Route::middleware(['last.seen', 'auth:sanctum'
         '/match-history',
         [MatchHistoryController::class, 'store']);});
 
-
-    Route::middleware('auth:sanctum')->get(
-        '/leaderboard',
-        [LeaderboardController::class, 'index']
-    );
 
 });

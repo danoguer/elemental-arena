@@ -183,6 +183,9 @@ export default {
 	],
 	ctaTitle: "Pronto para começar?",
 	ctaButton: "Criar conta",
+	playOnline: "Jogar online",
+	playOffline: "Jogar offline",
+	playOnlineAuthRequired: "Cria uma conta para jogar online.",
 	/* testing page end */
 
 	/* home features */

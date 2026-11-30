@@ -79,3 +79,80 @@
 			text-emerald-300
 			normal-case;
 }
+
+.RegisterPage {
+	display: grid;
+	width: min(100% - 2.5rem, 32rem);
+	min-height: calc(100dvh - 4.5rem);
+	align-content: center;
+	gap: 1.5rem;
+	margin: 0 auto;
+	padding: 3rem 0;
+}
+
+.RegisterHeader {
+	text-align: center;
+}
+
+.RegisterEyebrow {
+	margin: 0 0 0.55rem;
+	color: #ffb56b;
+	font-size: 0.68rem;
+	font-weight: 800;
+	letter-spacing: 0.2em;
+}
+
+.RegisterHeader h1 {
+	margin: 0;
+	color: #fff8ec;
+	font-size: clamp(2rem, 6vw, 2.8rem);
+	font-weight: 900;
+	letter-spacing: -0.06em;
+}
+
+.RegistrationForm {
+	gap: 0.2rem;
+	margin: 0 auto;
+	padding: clamp(1.25rem, 5vw, 2rem);
+	border-color: rgba(215, 220, 255, 0.16);
+	border-radius: 1.25rem;
+	background:
+		radial-gradient(ellipse at 50% 0%, rgba(116, 95, 217, 0.17), transparent 55%),
+		rgba(11, 15, 30, 0.9);
+	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.4);
+}
+
+.FormField {
+	color: #c5cde0;
+}
+
+.FormInput {
+	min-height: 3rem;
+	padding: 0.75rem 0.9rem;
+	border-color: rgba(201, 210, 255, 0.17);
+	border-radius: 0.7rem;
+	background: rgba(9, 13, 27, 0.72);
+	text-transform: none;
+}
+
+.FormInput:focus {
+	border-color: #ffb56b;
+	box-shadow: 0 0 0 3px rgba(255, 154, 69, 0.14);
+}
+
+.FormSubmit {
+	margin-top: 0.6rem;
+	border-radius: 0.75rem;
+	background: linear-gradient(135deg, #ffc274, #ff9145);
+	color: #211008;
+}
+
+.FormSubmit:hover {
+	background: linear-gradient(135deg, #ffd08d, #ffa45a);
+}
+
+@media (max-width: 600px) {
+	.RegisterPage {
+		width: min(100% - 1.5rem, 32rem);
+	}
+}

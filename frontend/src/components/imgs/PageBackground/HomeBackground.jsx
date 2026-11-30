@@ -1,6 +1,6 @@
 import "./HomeBackground.css";
 
-import backgroundImage from "../../../../images/RegisterPage2.jpeg";
+import backgroundImage from "../../../../images/HomePage.jpeg";
 
 export default function PageBackground({ children, className = "" }) {
 	const classes = className

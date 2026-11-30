@@ -14,126 +14,10 @@ const navLinksOn = [
 
 const navLinksOff = [
 	{ href: "/", key: "navHome" },
+	{ href: "/leaderboard", key: "navLeaderboard" },
 	{ href: "/login", key: "navLogin" },
 	{ href: "/register", key: "navRegister" },
 ];
-
-const dropDownLinksOn = [
-	{ id: "1", key: "navProfile", href: "/profile", icon: "profile-icon" },
-	{ id: "2", key: "navPlay", href: "/play", icon: "play-icon" },
-	{ id: "3", key: "navLogout", href: "/logout", icon: "logout-icon" },
-];
-
-const dropDownLinksOff = [
-	{ id: "1", key: "navRegister", href: "/register", icon: "register-icon" },
-	{ id: "2", key: "navLogin", href: "/login", icon: "sign-in-icon" },
-];
-
-function renderDropDownItem(link, currentTranslations, onSelect)
-{
-	return (
-		<li
-			key={link.id}
-			className="DropDownItem"
-			onClick={() => onSelect(link.href)}
-		>
-			<span className={`DropDownIcon ${link.icon}`} />
-			<span className="DropDownLabel">
-				{currentTranslations[link.key] ?? link.key}
-			</span>
-		</li>
-	);
-}
-
-function renderDropDownList( dropDownLinks, currentTranslations, onSelect, isOpen)
-{
-	return (
-		<div className={`DropDown ${isOpen ? "DropDown--open" : ""}`}>
-			<ul className="DropDownList">
-				{dropDownLinks.map((link) =>
-					renderDropDownItem(link, currentTranslations, onSelect),
-				)}
-			</ul>
-		</div>
-	);
-}
-
-function renderTriggerButton(isOpen, onToggle)
-{
-	return (
-		<button
-			type="button"
-			className="ProfileTrigger"
-			onClick={onToggle}
-			aria-expanded={isOpen}
-			aria-haspopup="menu"
-		>
-			<svg
-				className="ProfileIcon"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				strokeWidth={1.5}
-			>
-				<path
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.964 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-				/>
-			</svg>
-		</button>
-	);
-}
-
-function DropDown({ selectedLanguage, isLogIn, onLogout })
-{
-	const [showDropDown, setShowDropDown] = useState(false);
-	const wrapperRef = useRef(null);
-	const currentTranslations = translations[selectedLanguage.code];
-	const dropDownLinks = isLogIn ? dropDownLinksOn : dropDownLinksOff;
-	const navigate = useNavigate();
-
-	useEffect(() => {
-		function handleOutsideClick(event) {
-			if (
-				wrapperRef.current &&
-				!wrapperRef.current.contains(event.target)
-			) {
-				setShowDropDown(false);
-			}
-		}
-
-		document.addEventListener("mousedown", handleOutsideClick);
-		return () =>
-			document.removeEventListener("mousedown", handleOutsideClick);
-	}, []);
-
-	async function handleSelect(href) {
-		setShowDropDown(false);
-
-		if (href === "/logout") {
-			await onLogout();
-			navigate("/login");
-			return;
-		}
-
-		navigate(href);
-	}
-
-	return (
-		<div className="DropDownWrapper group" ref={wrapperRef}>
-			{renderTriggerButton(showDropDown, () =>
-				setShowDropDown((prev) => !prev),
-			)}
-			{renderDropDownList(
-				dropDownLinks,
-				currentTranslations,
-				handleSelect,
-				showDropDown,
-			)}
-		</div>
-	);
-}
 
 function LanguageSwitcher({ selectedLanguage, onSelect }) {
 	const [showLanguages, setShowLanguages] = useState(false);
@@ -247,19 +131,7 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 					<Link to="/" className="ft_transcendence">
 						Elemental Arena
 					</Link>
-					<p className="mt-1 text-xs text-slate-500">
-						{""}
-						{currentTranslations.currentRoute}{" "}
-						<span className="font-mono text-slate-700">
-							{currentPath}
-						</span>
-					</p>
 				</div>
-				<DropDown
-					selectedLanguage={selectedLanguage}
-					isLogIn={isLogIn}
-					onLogout={logout}
-				/>
 				<nav className="header__nav">
 					{navLinks.map((link) => (
 						<Link
@@ -279,13 +151,7 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 					selectedLanguage={selectedLanguage}
 					onSelect={onSelectLanguage}
 				/>
-				{
-					<div>
-					{isLogIn && (
-						<FriendPanel selectedLanguage={selectedLanguage}/>
-					)}
-					</div>
-				}
+				{isLogIn && <FriendPanel selectedLanguage={selectedLanguage} />}
 				{isLogIn && (
 					<LogoutButton
 						selectedLanguage={selectedLanguage}

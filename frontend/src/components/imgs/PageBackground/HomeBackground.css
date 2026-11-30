@@ -1,25 +1,38 @@
 @import "tailwindcss";
 
-.page-background
-{
+.page-background {
+	position: relative;
+	isolation: isolate;
 	min-height: 100vh;
 	min-height: 100dvh;
-	width: 100vw;
-	margin-left: calc(50% - 50vw);
-	margin-right: calc(50% - 50vw);
-	@apply	
-			bg-cover
-			bg-center
-			bg-no-repeat
-			overflow-x-hidden;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	background-color: #080b16;
+	background-size: cover;
+	background-position: center top;
+	background-repeat: no-repeat;
+	overflow: clip;
 }
 
-@media (max-width: 640px)
-{
-	.page-background 
-	{width: 100vw;
-        margin-left: calc(50% - 50vw);
-        margin-right: calc(50% - 50vw);
-		/*background-position: center top;*/
+.page-background::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background:
+		linear-gradient(180deg, rgba(8, 11, 22, 0.58), rgba(8, 11, 22, 0.82)),
+		radial-gradient(ellipse at 50% 20%, rgba(65, 56, 125, 0.22), transparent 65%);
+}
+
+.page-background > * {
+	position: relative;
+	z-index: 1;
+}
+
+@media (max-width: 640px) {
+	.page-background {
+		background-position: center top;
 	}
 }
