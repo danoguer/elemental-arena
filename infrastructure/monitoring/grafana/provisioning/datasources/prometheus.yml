@@ -8,3 +8,5 @@ datasources:
     isDefault: true
     editable: false
     uid: PBFA97CFB590B2093
+    jsonData:
+      timeInterval: "5s"
