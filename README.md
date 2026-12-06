@@ -24,7 +24,7 @@
 | **Ingress** | Single Nginx entry point, TLS 1.2/1.3 on `:8443` (`:8080` redirects) |
 | **Real time** | Authoritative 60 FPS server simulation, 1v1 and 2v2 matches |
 | **Data** | MySQL 8.4 with **zero published host ports** |
-| **Operations** | Health checks, Prometheus + Grafana dashboards, alert rules, backup/restore with 7-day retention |
+| **Operations** | Health checks, Prometheus (5 s scrape) + Grafana dashboards, alert rules, backup/restore with 7-day retention |
 | **Identity** | Sanctum sessions, TOTP two-factor auth, Google/GitHub OAuth 2.0 |
 | **Languages** | EN / ES / PT |
 | **Run it** | `make init`, then open `https://localhost:8443` |
@@ -82,7 +82,7 @@ flowchart LR
         DB[("mysql 8.4<br/>:3306 · isolated")]
         Prom["prometheus<br/>/prometheus/"]
         Graf["grafana<br/>/grafana/"]
-        cAdv["cadvisor<br/>container metrics"]
+        DExp["docker-exporter<br/>container metrics"]
     end
 
     SPA -->|HTTPS| Nginx
@@ -96,7 +96,7 @@ flowchart LR
     Nginx -->|/prometheus/| Prom
 
     Auth -->|Eloquent ORM| DB
-    Prom -->|scrapes| cAdv
+    Prom -->|scrapes every 5s| DExp
     Graf -->|queries| Prom
 ```
 
@@ -130,7 +130,7 @@ Compose health checks (`/up`, `/nginx-health`, `mysqladmin ping`) enforce a dete
 *Why:* no race conditions between the app and its database after a restart.
 
 **4. Observability and alerting out of the box.**
-cAdvisor exports per-container CPU, memory and network I/O to Prometheus, which feeds provisioned Grafana dashboards with alert rules for target downtime and resource spikes.
+`docker-exporter` exposes per-container CPU, memory and network I/O metrics that Prometheus scrapes every 5 seconds, feeding provisioned Grafana dashboards with alert rules for target downtime and resource spikes.
 *Why:* operators see load during live matches, and dashboards are available on first boot with no manual setup.
 
 **5. Disaster recovery.**
@@ -151,7 +151,7 @@ Player inputs are stamped per simulation tick and reconciled against authoritati
 | Domain | Technologies | Role |
 |---|---|---|
 | **Ingress and infrastructure** | Docker Compose, Nginx, OpenSSL | 9-container orchestration, TLS 1.2/1.3 termination, private bridge networking |
-| **Observability and DR** | Prometheus, Grafana, cAdvisor, Bash | Container telemetry, provisioned dashboards, alert rules, backup and restore scripts |
+| **Observability and DR** | Prometheus, Grafana, docker-exporter, Bash | Container telemetry, provisioned dashboards, alert rules, backup and restore scripts |
 | **Auth and core API** | PHP 8.3, Laravel 13, Fortify, Sanctum, Socialite | Sessions, TOTP 2FA, OAuth 2.0 (Google/GitHub), friends, match persistence |
 | **Database** | MySQL 8.4, Eloquent ORM | Relational schema on a persistent `mysql_data` volume, no exposed host ports |
 | **Game client and server** | Node.js 20, TypeScript, Socket.IO, Phaser 4.1, Matter.js | Authoritative 60 FPS physics loop, tick input queue, rooms and matchmaking |
@@ -214,7 +214,7 @@ cd game-service && npm run server           # http://localhost:3000
 
 ## Trade-offs and next steps
 
-- **Docker socket access.** cAdvisor mounts `docker.sock` as `:ro`. That flag only protects the socket file, not the Docker API behind it, so it is not a privilege boundary. Next step: put a read-only socket proxy in front of it, or switch to explicit `/sys` and `/var/lib/docker` mounts.
+- **Docker socket access.** `docker-exporter` mounts `docker.sock` as `:ro`. That flag only protects the socket file, not the Docker API behind it, so it is not a privilege boundary. Next step: put a Docker socket proxy in front of it that only allows the read-only endpoints the exporter needs.
 - **Single-host deployment.** The stack targets one Docker host with a self-signed development certificate. Next step: publicly trusted certificates (ACME) and a managed deployment target.
 - **Automation.** Next step: run image builds, the PHPUnit suite and image vulnerability scanning in CI on every push.
 
@@ -224,7 +224,7 @@ cd game-service && npm run server           # http://localhost:3000
 
 | 42 login | Role | Ownership |
 |---|---|---|
-| `danoguer` | Technical Lead · DevOps & Security | System architecture, 9-container Compose stack, Nginx TLS ingress, Prometheus/Grafana/cAdvisor observability, health checks, backup and disaster recovery, 2FA |
+| `danoguer` | Technical Lead · DevOps & Security | System architecture, 9-container Compose stack, Nginx TLS ingress, Prometheus/Grafana/docker-exporter observability, health checks, backup and disaster recovery, 2FA |
 | `ikulik` | Product Owner · Game Engineering | Game design, Phaser 4 client, Matter.js physics, Socket.IO 60 FPS state synchronization and reconciliation |
 | `gongarci` | Project Manager · Frontend | React 19 SPA, responsive UI, profiles and avatars, friends, leaderboards, i18n (EN / ES / PT) |
 | `razamora` | Backend Engineer | Laravel 13 API, MySQL schema and migrations, OAuth 2.0, 2FA, match statistics, PHPUnit test suite |
